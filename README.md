@@ -4,11 +4,11 @@
 
 | | |
 |---|---|
-| **Live site** | DEPLOY_URL |
-| **Try the agent** | DEPLOY_URL/request (type any app, e.g. "Zoom") |
-| **Guide I tested end to end** | [GitHub](DEPLOY_URL/guides/github) |
-| **Hardest guide** | [Gmail](DEPLOY_URL/guides/gmail) |
-| **Guide written by the agent** | [Asana](DEPLOY_URL/guides/asana) |
+| **Live site** | [https://oauth-field-guide-f5bu.vercel.app](https://oauth-field-guide-f5bu.vercel.app) |
+| **Try the agent** | [https://oauth-field-guide-f5bu.vercel.app/request](https://oauth-field-guide-f5bu.vercel.app/request) (type any app, e.g. "Zoom") |
+| **Guide I tested end to end** | [GitHub](https://oauth-field-guide-f5bu.vercel.app/guides/github) |
+| **Hardest guide** | [Gmail](https://oauth-field-guide-f5bu.vercel.app/guides/gmail) |
+| **Guide written by the agent** | [Asana](https://oauth-field-guide-f5bu.vercel.app/guides/asana) |
 | **Source** | https://github.com/pratibhay20/oauth-field-guide |
 
 *An independent project, not an official Composio page.*
