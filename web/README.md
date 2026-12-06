@@ -36,7 +36,7 @@ Needs `GEMINI_API_KEY` in `.env.local` (and `NEXT_PUBLIC_GENERATOR=api`). Built 
 2. **Read**: the server fetches each page itself and strips it to text. Pages that need JavaScript fall back to Gemini's URL context tool (max 4). Composio's toolkit page is read too.
 3. **Review**: a second search for app review, verification and partner rules, including forum threads.
 4. **Write**: `gemini-pro-latest` writes a schema-v2 draft (`lib/agent/schema.ts`) citing source ids, with a verbatim quote for every documented or community claim. Over-long fields get one shortening pass, then hard truncation.
-5. **Verify**: each quote is matched against the fetched page text. Claims whose quote isn't found become `inferred`; documented claims backed only by forums become `community`. Nothing is ever `tested`.
+5. **Verify**: each quote is matched against the fetched page text. Claims whose quote isn't found become `inferred`; documented claims backed only by forums become `community`. The agent never marks anything `tested`; only a real setup run does (see the GitHub guide).
 
 Models are configurable with `GEMINI_RESEARCH_MODEL` and `GEMINI_WRITER_MODEL`. Check a saved output with `npm run validate -- path/to/guide.json`.
 

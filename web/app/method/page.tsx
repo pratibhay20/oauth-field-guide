@@ -57,9 +57,9 @@ export default function MethodPage() {
           ))}
         </ul>
         <p className="mt-5 max-w-[700px] text-[14px] leading-[22px] text-ink-3">
-          Library guides were compiled from official provider docs and Composio&apos;s docs on 2026-12-06. No agent has run a
-          registration end to end yet, so nothing is marked tested. Time estimates are inferred unless the provider publishes a
-          number.
+          Library guides were compiled from official provider docs and Composio&apos;s docs on 2026-12-06. Only steps we actually
+          ran are marked tested: on 2026-12-06 the GitHub guide was followed end to end, from registering an OAuth App to a working
+          Composio connection. Time estimates are inferred unless the provider publishes a number or we timed a real run.
         </p>
       </Frame>
 

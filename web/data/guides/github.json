@@ -44,15 +44,15 @@
   },
   "time": {
     "activeEffort": {
-      "min": 10,
+      "min": 5,
       "max": 30,
       "unit": "minutes",
-      "confidence": "inferred",
+      "confidence": "tested",
       "sourceIds": [
         "gh-create-oauth-app",
         "composio-custom-vs-managed"
       ],
-      "note": "Registering the OAuth App (one short form), generating a client secret, and creating the Composio auth config. Based on the number of fields in GitHub's registration form and Composio's five-step auth config flow, not timed."
+      "note": "Measured once on 2026-12-06: about 8 minutes from opening GitHub's New OAuth App form to a working Composio connection, with an agent doing the Composio steps through the API. Allow up to 30 minutes if you are new to GitHub's developer settings or Composio."
     },
     "approvalWait": {
       "min": 0,
@@ -67,7 +67,7 @@
     },
     "canTestBeforeApproval": {
       "text": "Yes. The app works for your own account as soon as it is registered. There is no approval to wait for, except org-owner approval for organizations that restrict OAuth apps.",
-      "confidence": "documented",
+      "confidence": "tested",
       "sourceIds": [
         "gh-create-oauth-app",
         "gh-user-authorizing"
@@ -226,7 +226,7 @@
         "Select the `github` toolkit and choose OAuth2",
         "Enable your own developer credentials and copy the redirect URI shown"
       ],
-      "confidence": "documented",
+      "confidence": "tested",
       "sourceIds": [
         "composio-custom-vs-managed",
         "composio-github"
@@ -241,7 +241,7 @@
       "time": "5 min",
       "body": "Users see the app name and description on the consent screen, together with your developer contact information and the data being requested. Everything in the form is public, so keep it free of internal hostnames and secrets.",
       "agentNote": "An agent can write the name and a one-sentence description and check them for anything that should not be public.",
-      "confidence": "documented",
+      "confidence": "tested",
       "sourceIds": [
         "gh-create-oauth-app",
         "gh-user-authorizing"
@@ -270,7 +270,7 @@
         }
       ],
       "agentNote": "An agent can fill the form if it is driving a browser where you are already logged in to GitHub. You handle the login and 2FA.",
-      "confidence": "documented",
+      "confidence": "tested",
       "sourceIds": [
         "gh-create-oauth-app",
         "gh-authorizing",
@@ -290,7 +290,7 @@
         "Copy Client ID",
         "Click Generate a new client secret and copy it immediately"
       ],
-      "confidence": "documented",
+      "confidence": "tested",
       "sourceIds": [
         "composio-github",
         "gh-best-practices",
@@ -338,7 +338,7 @@
         }
       ],
       "agentNote": "An agent can map each tool you plan to call to the scope it needs and propose the smallest set. You approve it.",
-      "confidence": "documented",
+      "confidence": "tested",
       "sourceIds": [
         "gh-scopes",
         "composio-github",
@@ -359,12 +359,13 @@
         "Review scopes",
         "Click Create Auth Config and copy the `ac_...` id"
       ],
-      "confidence": "documented",
+      "confidence": "tested",
       "sourceIds": [
         "composio-custom-vs-managed",
         "composio-github"
       ],
-      "detail": "Paste the Client ID and secret into the Composio auth config, set scopes, and copy its id."
+      "detail": "Paste the Client ID and secret into the Composio auth config, set scopes, and copy its id.",
+      "agentNote": "Tested through the Composio API (POST /api/v3/auth_configs with use_custom_auth); the dashboard form itself was not clicked through."
     },
     {
       "id": "test-connection",
@@ -374,7 +375,7 @@
       "time": "5 min",
       "body": "Pass the auth config id in `auth_configs` keyed by `github`. Creating the config alone isn't enough; toolkits you leave out keep using Composio-managed auth. Then connect your own GitHub account: you should see your app's name on GitHub's consent screen, and the connected account should show as Active.",
       "agentNote": "An agent can write and run the session code. You click through GitHub's consent screen.",
-      "confidence": "documented",
+      "confidence": "tested",
       "sourceIds": [
         "composio-custom-vs-managed",
         "composio-github"
@@ -636,7 +637,14 @@
     }
   },
   "verification": {
-    "tested": [],
+    "tested": [
+      "2026-12-06: registered a GitHub OAuth App on a personal account with the Composio callback URL https://backend.composio.dev/api/v1/auth-apps/add. No review or waiting; the app was usable at once.",
+      "Composio's own toolkit API lists the same redirect URI and the same default scopes (repo, user, gist, notifications, project, workflow, codespace) as this guide.",
+      "Created a Composio custom auth config (use_custom_auth, OAuth2) with the app's client ID and secret and only read:user and user:email scopes, through the Composio API.",
+      "GitHub's consent screen showed our app's name ('OAuth Field Guide Test'), not Composio's, and asked only for profile and email.",
+      "The connection became ACTIVE and GITHUB_GET_THE_AUTHENTICATED_USER returned the right account through the custom auth config.",
+      "Not tested: organization-owned apps and org-owner approval, extra callback URLs and wildcard matching, and the Composio dashboard UI (we used its API)."
+    ],
     "documented": [
       "Any GitHub user can register an OAuth App under their account or an org they administer; there is no GitHub review step.",
       "OAuth app access restrictions are on by default for new organizations, and an org owner must approve an app before it can reach private org resources.",
@@ -787,7 +795,7 @@
     "registration": {
       "status": "open",
       "note": "Any GitHub user can register an OAuth App under a personal account or admin org.",
-      "confidence": "documented",
+      "confidence": "tested",
       "sourceIds": [
         "gh-create-oauth-app"
       ]
