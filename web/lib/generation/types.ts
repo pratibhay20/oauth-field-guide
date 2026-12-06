@@ -30,5 +30,6 @@ export type GenerationEvent =
   | { type: "stage"; stage: StageId; status: "running" | "done" }
   | { type: "log"; message: string; url?: string; level?: "info" | "found" | "warn" }
   | { type: "eta"; secondsRemaining: number }
-  | { type: "done"; guide: Guide }
+  /** `url` is set when the guide was saved and has a permanent page. */
+  | { type: "done"; guide: Guide; url?: string }
   | { type: "error"; message: string };

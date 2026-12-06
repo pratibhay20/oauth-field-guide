@@ -1,4 +1,7 @@
+import { revalidatePath } from "next/cache";
 import { runAgent, hasGeminiKey } from "@/lib/agent/run";
+import { getGuide } from "@/lib/guides";
+import { getStore, safeSlug } from "@/lib/store";
 import type { GenerationEvent, GenerationRequest } from "@/lib/generation/types";
 
 export const runtime = "nodejs";
@@ -39,7 +42,27 @@ export async function POST(request: Request) {
       // Keep proxies from closing an idle connection during the long write step.
       const ping = setInterval(() => controller.enqueue(encoder.encode(": ping\n\n")), 15_000);
       try {
-        for await (const ev of runAgent({ query, website }, request.signal)) send(ev);
+        for await (const ev of runAgent({ query, website }, request.signal)) {
+          if (ev.type !== "done") {
+            send(ev);
+            continue;
+          }
+          // Save before announcing "done", so the redirect lands on a page that exists.
+          const guide = { ...ev.guide, slug: safeSlug(ev.guide.slug) };
+          // Hand-written library guides own their slug; agent versions get a suffix.
+          if (getGuide(guide.slug)) guide.slug = `${guide.slug}-agent`;
+          try {
+            const saved = await getStore().save(guide);
+            revalidatePath("/");
+            revalidatePath(`/guides/${guide.slug}`);
+            send({ type: "log", message: `Saved (${getStore().kind === "postgres" ? "database" : "local file"}, run ${saved.runs})`, level: "found" });
+            send({ type: "done", guide, url: `/guides/${guide.slug}` });
+          } catch (e) {
+            console.error("[generate] save failed", e);
+            send({ type: "log", message: "Couldn't save the guide. It stays in this browser tab only.", level: "warn" });
+            send({ type: "done", guide });
+          }
+        }
       } catch (e) {
         if (!request.signal.aborted) {
           console.error("[generate]", e);

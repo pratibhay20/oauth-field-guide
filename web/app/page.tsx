@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { getAllGuides } from "@/lib/guides";
+import { getStore } from "@/lib/store";
 import { getLogo } from "@/lib/icons";
 import { formatRange, rangeMaxMinutes, TIER_HELP, TIER_LABEL, type Tier } from "@/lib/guide";
 import type { LibraryItem } from "@/lib/library";
@@ -7,12 +8,20 @@ import { CATALOG, COMPOSIO_DIRECTORY_COUNTS } from "@/data/catalog";
 import { Library } from "@/components/Library";
 import { Eyebrow, Frame, TierMeter } from "@/components/ui";
 
-export default function HomePage() {
-  const guides = getAllGuides();
+/** Agent-generated guides appear without a rebuild; the save route also revalidates "/". */
+export const revalidate = 60;
+
+export default async function HomePage() {
+  const library = getAllGuides();
+  const generated = (await getStore().list().catch(() => [])).map((s) => s.guide);
+  const libraryToolkits = new Set(library.map((g) => g.composio.toolkitSlug));
+  // A library guide beats an agent guide for the same app.
+  const guides = [...library, ...generated.filter((g) => !libraryToolkits.has(g.composio.toolkitSlug))];
   const guideToolkits = new Set(guides.map((g) => g.composio.toolkitSlug));
 
   const items: LibraryItem[] = [
     ...guides.map<LibraryItem>((g) => ({
+      generated: g.origin === "generated",
       kind: "guide",
       slug: g.slug,
       name: g.name,

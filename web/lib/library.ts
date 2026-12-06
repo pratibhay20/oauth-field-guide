@@ -5,6 +5,8 @@ import type { LogoData } from "./icons";
 export type LibraryItem =
   | {
       kind: "guide";
+      /** Written by the research agent, not reviewed by a person. */
+      generated: boolean;
       slug: string;
       name: string;
       category: string;

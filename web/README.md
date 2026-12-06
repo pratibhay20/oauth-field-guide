@@ -11,6 +11,7 @@ export PATH="$HOME/.local/share/node-v22.23.5-darwin-arm64/bin:$PATH"
 npm install
 npm run dev        # http://localhost:3000
 npm run validate   # schema + character-limit checks for data/guides/*.json
+npm run db:migrate # create/upgrade the Neon tables (direct connection)
 npx tsx scripts/render-pdf.tsx gmail out.pdf   # render a guide PDF in Node (dev server must be running for fonts)
 ```
 
@@ -38,3 +39,12 @@ Needs `GEMINI_API_KEY` in `.env.local` (and `NEXT_PUBLIC_GENERATOR=api`). Built 
 5. **Verify**: each quote is matched against the fetched page text. Claims whose quote isn't found become `inferred`; documented claims backed only by forums become `community`. Nothing is ever `tested`.
 
 Models are configurable with `GEMINI_RESEARCH_MODEL` and `GEMINI_WRITER_MODEL`. Check a saved output with `npm run validate -- path/to/guide.json`.
+
+## Saved guides (Neon Postgres)
+
+Every finished agent run is saved and gets a permanent page at `/guides/<slug>`; it also shows in the library with an **Agent** tag. Hand-written library guides keep their slug, so an agent run for one of them is saved as `<slug>-agent`.
+
+- **Storage**: `lib/store.ts`. With `DATABASE_URL` set it uses Neon Postgres (table `generated_guides`, guide as JSONB); without it, JSON files in `.data/generated/` (local only).
+- **Driver**: `lib/db.ts` uses `pg` with a module-level pool on the pooled URL and `attachDatabasePool` from `@vercel/functions`, as Neon recommends for Vercel.
+- **Schema**: `db/migrations/*.sql`, applied by `npm run db:migrate` over `DATABASE_URL_UNPOOLED`. `npm run db:import-local` copies local-file guides into the database.
+- **Neon project**: linked with `neon init` (`neon.ts`, `.neon`); `neon deploy` pulls `DATABASE_URL` and friends into `.env.local`. On Vercel, set the same variables in the project settings.
