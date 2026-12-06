@@ -6,6 +6,7 @@ import { useMemo, useState } from "react";
 import type { Tier } from "@/lib/guide";
 import { TIER_LABEL } from "@/lib/guide";
 import type { LibraryItem } from "@/lib/library";
+import { Mush } from "./Mush";
 import { AppLogo, ArrowRight, btn, cx, ManagedTag, MonoLabel, TierBadge, TierMeter } from "./ui";
 
 type ManagedFilter = "all" | "available" | "not-available";
@@ -215,7 +216,17 @@ export function Library({
                   >
                     <div className="flex items-start justify-between gap-3">
                       <AppLogo logo={g.logo} size={32} />
-                      <TierBadge level={g.tier} short />
+                      <div className="flex items-center gap-1.5">
+                        {g.generated && (
+                          <span
+                            title="Written by the research agent. Not reviewed by a person yet."
+                            className="border border-line-2 px-1.5 py-[3px] font-mono text-[10px] uppercase leading-none text-brand"
+                          >
+                            Agent
+                          </span>
+                        )}
+                        <TierBadge level={g.tier} short />
+                      </div>
                     </div>
                     <div>
                       <div className="text-[16px] font-medium leading-5">{g.name}</div>
@@ -272,6 +283,7 @@ export function Library({
 
           {nothingFound && (
             <div className="mt-4 border border-dashed border-line-strong bg-surface p-6 md:p-8">
+              <Mush height={64} grass className="mb-4" />
               <div className="text-[18px] font-medium leading-6">No guide for “{q.trim() || "this filter"}” yet.</div>
               <p className="mt-2 max-w-[520px] text-[14px] leading-[22px] text-ink-3">
                 {q.trim()

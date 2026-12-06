@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { DRAFT_KEY, generateGuide, STAGES, type GenerationEvent, type StageId } from "@/lib/generation";
 import type { Guide } from "@/lib/guide";
+import { Mush, MushStage } from "../Mush";
 import { ArrowRight, btn, cx, Eyebrow, MonoLabel } from "../ui";
 
 type StageStatus = "pending" | "running" | "done";
@@ -24,7 +25,10 @@ export function RequestFlow() {
   const [logs, setLogs] = useState<LogLine[]>([]);
   const [eta, setEta] = useState(0);
   const [etaTotal, setEtaTotal] = useState(1);
+  const [elapsed, setElapsed] = useState(0);
   const [guide, setGuide] = useState<Guide | null>(null);
+  /** Permanent page when the server saved the guide; otherwise the tab-only draft. */
+  const [guideUrl, setGuideUrl] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [redirectIn, setRedirectIn] = useState<number | null>(null);
   const startRef = useRef(0);
@@ -34,7 +38,10 @@ export function RequestFlow() {
   // ETA ticks down locally every second; "eta" events from the generator correct it.
   useEffect(() => {
     if (phase !== "running") return;
-    const id = setInterval(() => setEta((e) => Math.max(0, e - 1)), 1000);
+    const id = setInterval(() => {
+      setEta((e) => Math.max(0, e - 1));
+      setElapsed((Date.now() - startRef.current) / 1000);
+    }, 1000);
     return () => clearInterval(id);
   }, [phase]);
 
@@ -46,12 +53,12 @@ export function RequestFlow() {
   useEffect(() => {
     if (redirectIn === null || !guide) return;
     if (redirectIn <= 0) {
-      router.push(`/drafts/${guide.slug}`);
+      router.push(guideUrl ?? `/drafts/${guide.slug}`);
       return;
     }
     const id = setTimeout(() => setRedirectIn((n) => (n === null ? null : n - 1)), 1000);
     return () => clearTimeout(id);
-  }, [redirectIn, guide, router]);
+  }, [redirectIn, guide, guideUrl, router]);
 
   useEffect(() => () => abortRef.current?.abort(), []);
 
@@ -65,9 +72,11 @@ export function RequestFlow() {
     setStages(initialStages());
     setLogs([]);
     setGuide(null);
+    setGuideUrl(null);
     setError("");
     setRedirectIn(null);
     startRef.current = Date.now();
+    setElapsed(0);
     try {
       for await (const ev of generateGuide({ query: trimmed, website }, ac.signal)) handle(ev);
     } catch (e) {
@@ -103,6 +112,7 @@ export function RequestFlow() {
           /* storage unavailable: the guide can't be reopened after navigation */
         }
         setGuide(ev.guide);
+        setGuideUrl(ev.url ?? null);
         setEta(0);
         {
           const c = countConfidence(ev.guide);
@@ -129,6 +139,9 @@ export function RequestFlow() {
 
   const doneCount = Object.values(stages).filter((s) => s === "done").length;
   const progress = phase === "done" ? 1 : Math.min(0.98, 1 - eta / Math.max(1, etaTotal));
+  // Mush works harder (and turns purple) when the run is well past its ETA or keeps hitting warnings.
+  const warnings = logs.filter((l) => l.level === "warn").length;
+  const struggling = phase === "running" && ((eta <= 0 && elapsed > etaTotal + 10) || warnings >= 3);
 
   /* ── idle ─────────────────────────────────────────────── */
   if (phase === "idle") {
@@ -190,8 +203,11 @@ export function RequestFlow() {
         </div>
 
         <div className="border-t border-line-3 px-5 py-10 md:px-10">
-          <div className="flex flex-wrap items-baseline justify-between gap-3">
-            <MonoLabel>What the agent does · usually 2–3 min</MonoLabel>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5">
+              <Mush height={34} />
+              <MonoLabel>What the agent does · usually 2–3 min</MonoLabel>
+            </div>
             {LIVE ? (
               <span className="font-mono text-[11px] uppercase text-t1-fg">Live: Gemini + Google Search</span>
             ) : (
@@ -232,6 +248,7 @@ export function RequestFlow() {
       <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
         {/* Left: ETA, stages, email */}
         <div className="border-b border-line-3 px-5 py-8 md:px-10 lg:border-b-0 lg:border-r">
+          <MushStage status={phase} thought={mushThought(phase, stages, struggling)} struggling={struggling} className="-mt-2 mb-5" />
           <div className="flex items-end justify-between gap-4">
             <div>
               <MonoLabel>{phase === "done" ? "Finished in" : "Ready in about"}</MonoLabel>
@@ -283,11 +300,13 @@ export function RequestFlow() {
               </div>
               <p className="mt-1 text-[13px] leading-5 text-ink-3">
                 {LIVE
-                  ? "Researched live from the sources in the log. Claims whose quote didn't match the page are marked inferred. Saved in this browser tab for now."
+                  ? guideUrl
+                    ? "Researched live from the sources in the log and saved. The link is permanent and shareable."
+                    : "Researched live from the sources in the log. It couldn't be saved, so it lives in this browser tab only."
                   : "Demo output from a template. With the agent connected, this page would link to a permanent, shareable URL."}
               </p>
               <div className="mt-4 flex flex-wrap gap-2">
-                <Link href={`/drafts/${guide.slug}`} className={btn("primary", "sm")}>
+                <Link href={guideUrl ?? `/drafts/${guide.slug}`} className={btn("primary", "sm")}>
                   Open guide <ArrowRight />
                 </Link>
                 {redirectIn !== null && (
@@ -391,6 +410,26 @@ function NotifyMe() {
       )}
     </div>
   );
+}
+
+/** A few words for Mush's thought bubble. Mush never speaks; this is all it "thinks". */
+function mushThought(phase: "idle" | "running" | "done" | "error", stages: Record<StageId, StageStatus>, struggling: boolean): string {
+  if (phase === "done") return "Oh, it's done!";
+  if (phase === "error") return "Oops… try again?";
+  if (struggling) return "Trying hard…";
+  const current = STAGES.find((s) => stages[s.id] === "running")?.id ?? STAGES.find((s) => stages[s.id] === "pending")?.id;
+  switch (current) {
+    case "read":
+      return "Reading docs…";
+    case "review":
+      return "Hmm, checking rules…";
+    case "write":
+      return "Working hard…";
+    case "verify":
+      return "Double-checking…";
+    default:
+      return "Searching…";
+  }
 }
 
 function StageGlyph({ status }: { status: StageStatus }) {
