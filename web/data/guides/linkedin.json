@@ -1,0 +1,944 @@
+{
+  "schemaVersion": 2,
+  "slug": "linkedin",
+  "name": "LinkedIn",
+  "website": "https://www.linkedin.com",
+  "developerPortal": "https://www.linkedin.com/developers/apps",
+  "logo": {
+    "simpleIcons": null,
+    "color": "#0A66C2"
+  },
+  "category": "Social media",
+  "verdict": "Sign-in and posting as a member are instant. Company Page APIs need a vetted application from a registered business.",
+  "keyPoints": [
+    "Sign-in and posting as a member are self-serve and work immediately.",
+    "Company Page APIs need the Community Management API, granted only to vetted, registered businesses.",
+    "That API must be the only product on its app, so create a second app for it.",
+    "If LinkedIn rejects the request, you can't reapply with the same app.",
+    "Access tokens last 60 days. Only approved partners get refresh tokens."
+  ],
+  "overview": "You create an app in the LinkedIn Developer Portal, and every app must be tied to a LinkedIn Page. Two products are self-serve and work for any LinkedIn member right away: Sign In with LinkedIn using OpenID Connect (`openid`, `profile`, `email`) and Share on LinkedIn (`w_member_social`, posting as the member). Anything involving Company Pages, comments or analytics goes through the Community Management API, which LinkedIn only grants to registered legal organizations after vetting your business, your email domain and your use case, and after a Page super admin verifies the app. Access tokens last 60 days, and programmatic refresh tokens are only for approved partners.",
+  "composio": {
+    "toolkitSlug": "linkedin",
+    "managedAuth": "available",
+    "note": {
+      "text": "Composio-managed OAuth is available, and its default auth config requests `openid`, `profile`, `email` and `w_member_social`. Composio recommends your own app for production because the shared app has strict rate limits shared across users (429 errors), and so your own name and logo appear on the consent screen. You also need your own app if you need scope combinations the shared app cannot request, such as `w_member_social` with `r_organization_admin`, or Company Page scopes that only come with an approved product like the Community Management API.",
+      "confidence": "documented",
+      "sourceIds": [
+        "composio-linkedin",
+        "composio-managed-auth",
+        "composio-custom-app",
+        "li-increasing-access"
+      ]
+    },
+    "docsUrl": "https://docs.composio.dev/toolkits/linkedin"
+  },
+  "tier": {
+    "level": 4,
+    "reason": {
+      "text": "Member sign-in and posting are open; Company Page scopes need the vetted Community Management API.",
+      "confidence": "documented",
+      "sourceIds": [
+        "li-getting-access",
+        "li-cm-app-review",
+        "li-cm-overview",
+        "li-increasing-access"
+      ]
+    }
+  },
+  "time": {
+    "activeEffort": {
+      "min": 30,
+      "max": 180,
+      "unit": "minutes",
+      "confidence": "inferred",
+      "sourceIds": [
+        "composio-linkedin",
+        "li-cm-app-review"
+      ],
+      "note": "About 30 minutes for a self-serve app (create the app, add products, set the redirect URL, wire it into Composio), based on the number of portal steps. The upper end adds the Community Management Development-tier form and getting a Page super admin to verify the app. The Standard-tier screencast and building the integration are extra."
+    },
+    "approvalWait": {
+      "min": 1,
+      "max": 8,
+      "unit": "weeks",
+      "confidence": "inferred",
+      "sourceIds": [
+        "li-partner-support",
+        "li-help-verify-request",
+        "li-increasing-access"
+      ],
+      "note": "Self-serve products have no wait. LinkedIn publishes no timeline for Community Management review; it says only that requests are reviewed in a timely manner and that restricted APIs have no fixed timeline. For reference, it quotes up to 30 business days for an Advertising API tier upgrade. Page super admin verification can add up to 30 days, and you have 21 days to finish the vetting survey. This range is a guess; Standard tier is a second review on top."
+    },
+    "canTestBeforeApproval": {
+      "text": "Partly. The self-serve scopes work for any member as soon as the products are added. Company Page scopes only appear after Community Management Development-tier approval, which is itself limited (500 calls per app and 100 per member per 24 hours) and meant for building and testing.",
+      "confidence": "documented",
+      "sourceIds": [
+        "li-getting-access",
+        "li-increasing-access"
+      ]
+    }
+  },
+  "agentVsYou": {
+    "agentCan": [
+      {
+        "text": "Check your intended use against LinkedIn's restricted use cases and data storage rules before you apply, and tell you whether the self-serve scopes are enough.",
+        "confidence": "inferred",
+        "sourceIds": [
+          "li-restricted-use"
+        ]
+      },
+      {
+        "text": "Draft the Community Management access request answers: company and product overview, use case description and privacy policy text.",
+        "confidence": "inferred",
+        "sourceIds": [
+          "li-cm-app-review"
+        ]
+      },
+      {
+        "text": "Write the screencast script covering each test case LinkedIn lists for your use case, and create the Composio auth config if it is logged in.",
+        "confidence": "inferred",
+        "sourceIds": [
+          "li-cm-app-review",
+          "composio-custom-app"
+        ]
+      }
+    ],
+    "youMust": [
+      {
+        "text": "Sign in to LinkedIn, create the app, associate it with your company's LinkedIn Page and accept the legal terms.",
+        "confidence": "documented",
+        "sourceIds": [
+          "composio-linkedin",
+          "li-marketing-quickstart"
+        ]
+      },
+      {
+        "text": "Get a super admin of that Page to approve the app verification link within 30 days.",
+        "confidence": "documented",
+        "sourceIds": [
+          "li-help-associate-page",
+          "li-help-verify-request"
+        ]
+      },
+      {
+        "text": "For Community Management, verify a business email address and supply your organization's legal name, registered address, website and privacy policy; personal email addresses fail vetting.",
+        "confidence": "documented",
+        "sourceIds": [
+          "li-cm-app-review"
+        ]
+      },
+      {
+        "text": "Record the Standard-tier screencast and give reviewers test credentials for your app.",
+        "confidence": "documented",
+        "sourceIds": [
+          "li-cm-app-review",
+          "li-marketing-quickstart"
+        ]
+      }
+    ]
+  },
+  "requirements": [
+    {
+      "id": "linkedin-page",
+      "title": "A LinkedIn Page for your company",
+      "detail": "Every app is associated with a LinkedIn Page that acts as its publisher. The association is permanent and cannot be transferred; if the Page is deactivated you need a new app.",
+      "when": "always",
+      "confidence": "documented",
+      "sourceIds": [
+        "li-help-associate-page",
+        "li-marketing-quickstart",
+        "composio-linkedin"
+      ]
+    },
+    {
+      "id": "redirect-rules",
+      "title": "Absolute HTTPS redirect URL registered on the Auth tab",
+      "detail": "Redirect URLs must be absolute and use HTTPS, cannot contain `#`, and query parameters are ignored when matching. The `redirect_uri` in the request must match one saved on the app's Auth tab.",
+      "when": "always",
+      "confidence": "documented",
+      "sourceIds": [
+        "li-auth-code-flow"
+      ]
+    },
+    {
+      "id": "page-verification",
+      "title": "App verified by a Page super admin",
+      "detail": "A super admin of the associated Page must approve the app through a verification URL you generate on the Settings tab. They have 30 days. Community Management review checks this verification.",
+      "when": "conditional",
+      "confidence": "documented",
+      "sourceIds": [
+        "li-help-verify-request",
+        "li-cm-app-review"
+      ]
+    },
+    {
+      "id": "legal-entity",
+      "title": "Registered legal organization with a business email",
+      "detail": "Community Management APIs are only available to registered legal organizations for commercial use cases. You must provide the legal name, registered address, website and privacy policy, and verify a business email address.",
+      "when": "conditional",
+      "confidence": "documented",
+      "sourceIds": [
+        "li-cm-app-review"
+      ]
+    },
+    {
+      "id": "cm-only-product",
+      "title": "Community Management must be the only product on the app",
+      "detail": "The Community Management request is disabled on apps that already have other products (including Share on LinkedIn or Sign In) or pending requests. Create a separate app on the same Page for it.",
+      "when": "conditional",
+      "confidence": "documented",
+      "sourceIds": [
+        "li-partner-support",
+        "li-cm-overview"
+      ]
+    },
+    {
+      "id": "no-linkedin-branding",
+      "title": "No LinkedIn or Microsoft names or logos in the app",
+      "detail": "The app name and logo must not include any part of the LinkedIn or Microsoft names or logos, such as \"Linked\" or \"In\".",
+      "when": "conditional",
+      "confidence": "documented",
+      "sourceIds": [
+        "li-cm-app-review"
+      ]
+    },
+    {
+      "id": "standard-tier",
+      "title": "Screencast and test credentials for Standard tier",
+      "detail": "Production use without call limits needs Standard tier: a finished integration, a high-resolution downloadable screen recording of each use case from your form, test credentials, and a valid privacy policy. Development-tier apps are expected to finish integrating within 12 months.",
+      "when": "before-other-users",
+      "confidence": "documented",
+      "sourceIds": [
+        "li-cm-app-review",
+        "li-increasing-access"
+      ]
+    },
+    {
+      "id": "data-restrictions",
+      "title": "Data use and storage restrictions",
+      "detail": "Marketing API member data may only be used to manage LinkedIn Pages or Profiles in your app, cannot be exported or combined with other data, and member social activity can be stored for at most 48 hours (most profile data 24 hours).",
+      "when": "conditional",
+      "confidence": "documented",
+      "sourceIds": [
+        "li-restricted-use"
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "choose-products",
+      "phase": "Before you start",
+      "title": "Decide whether self-serve scopes are enough",
+      "owner": "agent",
+      "time": "10 min",
+      "body": "If your agent only needs to sign the user in and post on their own profile, the self-serve products cover it and there is no review. If it needs to post as a Company Page, read comments, or pull Page or post analytics, you need the Community Management API, which is vetted. Check the restricted use cases first: Page data cannot be used for sales, recruiting, lead generation or social-feed displays.",
+      "agentNote": "An agent can map your planned actions to permissions and check them against LinkedIn's restricted use cases.",
+      "confidence": "documented",
+      "sourceIds": [
+        "li-getting-access",
+        "li-increasing-access",
+        "li-restricted-use"
+      ],
+      "detail": "Self-serve products cover sign-in and posting as the member; Page posting or analytics needs the vetted Community Management API."
+    },
+    {
+      "id": "linkedin-page",
+      "phase": "Before you start",
+      "title": "Have a LinkedIn Page and know its super admin",
+      "owner": "you",
+      "time": "5–15 min",
+      "body": "Create a LinkedIn Page for your company if you do not have one. Find out who its super admin is; they will need to verify the app.",
+      "confidence": "documented",
+      "sourceIds": [
+        "li-marketing-quickstart",
+        "li-help-associate-page"
+      ],
+      "detail": "Create a company LinkedIn Page if you lack one, and find out who its super admin is."
+    },
+    {
+      "id": "create-app",
+      "phase": "Register the app",
+      "title": "Create the app in the Developer Portal",
+      "owner": "you",
+      "time": "5 min",
+      "body": "The app name and logo appear on the consent screen. Do not use LinkedIn or Microsoft names or logos in them.",
+      "actions": [
+        "Open https://www.linkedin.com/developers/apps and click **Create app**",
+        "Enter the app name, your company's LinkedIn Page URL and a logo",
+        "Agree to the legal terms and click **Create app**"
+      ],
+      "confidence": "documented",
+      "sourceIds": [
+        "composio-linkedin",
+        "li-cm-app-review",
+        "li-auth-code-flow"
+      ],
+      "detail": "Create the app in the Developer Portal with a name, your Page URL and a logo, without LinkedIn or Microsoft branding."
+    },
+    {
+      "id": "verify-app",
+      "phase": "Register the app",
+      "title": "Get the app verified by the Page super admin",
+      "owner": "you",
+      "time": "Up to 30 days (waiting on the admin)",
+      "body": "Generate a verification URL and send it to the Page super admin by email or LinkedIn message. The link is valid for 30 days. If the admin denies it, every link generated for that app is invalidated.",
+      "actions": [
+        "In **My apps**, open your app and go to the **Settings** tab",
+        "Click **Verify**, then **Generate URL**, then **Copy URL**",
+        "Send the URL to the Page super admin and ask them to approve it",
+        "Confirm the association shows as verified in the app settings"
+      ],
+      "confidence": "documented",
+      "sourceIds": [
+        "li-help-verify-request",
+        "li-help-associate-page"
+      ],
+      "detail": "Generate a verification URL in Settings and send it to the Page super admin; it is valid for 30 days."
+    },
+    {
+      "id": "add-self-serve-products",
+      "phase": "Configure",
+      "title": "Add the self-serve products",
+      "owner": "you",
+      "time": "2 min",
+      "body": "These are granted immediately. Do not add them to an app you plan to use for Community Management, because that product must be the only one on its app.",
+      "actions": [
+        "Open the app's **Products** tab",
+        "Request **Sign In with LinkedIn using OpenID Connect** (grants `openid`, `profile`, `email`)",
+        "Request **Share on LinkedIn** (grants `w_member_social`)",
+        "Check the **Auth** tab: the granted scopes are listed there"
+      ],
+      "values": [
+        {
+          "label": "Self-serve scopes",
+          "value": "openid profile email w_member_social"
+        }
+      ],
+      "confidence": "documented",
+      "sourceIds": [
+        "li-getting-access",
+        "li-oidc",
+        "li-share",
+        "li-partner-support"
+      ],
+      "detail": "Request Sign In with LinkedIn (OpenID Connect) and Share on LinkedIn; both are granted at once."
+    },
+    {
+      "id": "redirect-url",
+      "phase": "Configure",
+      "title": "Add the Composio redirect URL",
+      "owner": "agent+you",
+      "time": "3 min",
+      "body": "Copy the redirect URI from your Composio auth config and add it on the Auth tab. It must be an absolute HTTPS URL, must not contain `#`, and must match the auth config's `oauth_redirect_uri` exactly.",
+      "actions": [
+        "Open the app's **Auth** tab",
+        "Under **OAuth 2.0 settings**, add the redirect URI from your Composio auth config to **Authorized redirect URLs** and save"
+      ],
+      "values": [
+        {
+          "label": "Redirect URL",
+          "value": "Copy it from the Composio dashboard when you create the LinkedIn auth config. Composio's LinkedIn docs currently show `https://backend.composio.dev/api/v1/auth-apps/add`, but use the value your dashboard shows."
+        }
+      ],
+      "agentNote": "An agent can copy the value across if logged in to both portals, or check that the two strings match.",
+      "confidence": "documented",
+      "sourceIds": [
+        "composio-linkedin",
+        "li-auth-code-flow"
+      ],
+      "detail": "Add the redirect URI from your Composio auth config to the Auth tab: absolute HTTPS, no `#`, exact match."
+    },
+    {
+      "id": "copy-credentials",
+      "phase": "Configure",
+      "title": "Copy the Client ID and Client Secret",
+      "owner": "you",
+      "time": "2 min",
+      "body": "LinkedIn warns not to share the Client Secret or put it in URLs, forums or chat.",
+      "actions": [
+        "On the **Auth** tab, under **Application credentials**, copy **Client ID** and **Client Secret**"
+      ],
+      "confidence": "documented",
+      "sourceIds": [
+        "composio-linkedin",
+        "li-auth-code-flow"
+      ],
+      "detail": "Copy the Client ID and Client Secret from the Auth tab; never share the secret."
+    },
+    {
+      "id": "composio-auth-config",
+      "phase": "Connect to Composio",
+      "title": "Create a LinkedIn auth config with your own credentials",
+      "owner": "agent+you",
+      "time": "5 min",
+      "body": "In the Composio dashboard, create an auth config for the LinkedIn toolkit, keep OAuth2 and choose your own developer credentials. Request only scopes your app has been granted. Click **Create Auth Config** and copy the id, which looks like `ac_1234abcd`.",
+      "actions": [
+        "Composio dashboard > **Auth Configs** > **Create**",
+        "Select the **LinkedIn** toolkit, keep **OAuth2**, choose **Use your own developer authentication**",
+        "Copy the redirect URI shown and add it on LinkedIn's Auth tab",
+        "Paste **Client ID** and **Client Secret**, set scopes, click **Create Auth Config**",
+        "Copy the auth config id (`ac_...`)"
+      ],
+      "agentNote": "An agent signed in to Composio can fill in the form; you supply the secret.",
+      "confidence": "documented",
+      "sourceIds": [
+        "composio-custom-app",
+        "composio-linkedin"
+      ],
+      "detail": "Create a LinkedIn auth config in Composio with your own credentials and copy its `ac_...` id."
+    },
+    {
+      "id": "connect-test",
+      "phase": "Connect to Composio",
+      "title": "Connect your own account",
+      "owner": "you",
+      "time": "3 min",
+      "body": "Click **Connect Account**, approve access on LinkedIn and confirm the connected account shows as **Active**. Members must accept all requested scopes together; they cannot pick individual ones.",
+      "confidence": "documented",
+      "sourceIds": [
+        "composio-linkedin",
+        "li-auth-code-flow"
+      ],
+      "detail": "Connect your own account, approve all scopes together and confirm it shows as Active."
+    },
+    {
+      "id": "cm-new-app",
+      "phase": "Apply for access",
+      "title": "Create a separate app for Community Management",
+      "owner": "you",
+      "time": "10 min",
+      "body": "Only needed for Company Page posting, comments or analytics. Create a new app on the same Page with no other products, get it verified by the Page super admin, then request the product. If the request button is greyed out, the app has other products or pending requests.",
+      "actions": [
+        "Create a new app at https://www.linkedin.com/developers/apps on the same LinkedIn Page",
+        "Have the Page super admin verify it (Settings > Verify)",
+        "On the **Products** tab, request **Community Management API** (Development tier)"
+      ],
+      "confidence": "documented",
+      "sourceIds": [
+        "li-partner-support",
+        "li-cm-overview",
+        "li-cm-app-review"
+      ],
+      "detail": "Create a second app on the same Page with no other products, get it verified, then request Community Management."
+    },
+    {
+      "id": "cm-vetting-form",
+      "phase": "Apply for access",
+      "title": "Complete the vetting survey",
+      "owner": "agent+you",
+      "time": "30–60 min, then waiting (no published timeline)",
+      "body": "LinkedIn generates a survey in the Developer Portal. Finish it within 21 days or the request is marked incomplete. Reviewers check the use case, your verified business email, your organization, its website and domain, and the Page verification. If rejected, you cannot reapply with the same app; you must create a new app.",
+      "values": [
+        {
+          "label": "Have ready",
+          "value": "Organization legal name, registered address, website, privacy policy URL, business email address, use case description"
+        }
+      ],
+      "agentNote": "An agent can draft the use case and product description against LinkedIn's approved use cases and restricted uses. You submit it and verify the business email.",
+      "confidence": "documented",
+      "sourceIds": [
+        "li-partner-support",
+        "li-cm-app-review"
+      ],
+      "detail": "Finish LinkedIn's vetting survey within 21 days; a rejected app cannot reapply."
+    },
+    {
+      "id": "cm-standard-tier",
+      "phase": "Apply for access",
+      "title": "Build on Development tier, then apply for Standard",
+      "owner": "agent+you",
+      "time": "Days to weeks of build, then waiting",
+      "body": "Development tier allows 500 calls per app and 100 per member every 24 hours, no BATCH_GET calls and no social-action webhooks. When the integration is done, fill in the Standard tier form under My Apps > Products, attach a high-resolution downloadable screencast showing every use case from your form (including the full OAuth flow), and give reviewers test credentials. Changing the app's functionality after review may require another review.",
+      "agentNote": "An agent can write the screencast script from LinkedIn's per-use-case test list and the reviewer test instructions. You record the screencast.",
+      "confidence": "documented",
+      "sourceIds": [
+        "li-increasing-access",
+        "li-cm-app-review",
+        "li-cm-overview"
+      ],
+      "detail": "Build on Development tier limits, then apply for Standard with a screencast and test credentials."
+    }
+  ],
+  "scopes": {
+    "summary": "LinkedIn has no sensitivity classes; the real split is open (self-serve) permissions versus permissions that come with a vetted product. Composio's default auth config requests only the open ones.",
+    "items": [
+      {
+        "scope": "openid",
+        "grants": "Use OpenID Connect to sign the member in and receive an ID token.",
+        "sensitivity": "n/a",
+        "note": "Open: Sign In with LinkedIn using OpenID Connect.",
+        "confidence": "documented",
+        "sourceIds": [
+          "li-oidc",
+          "composio-linkedin"
+        ],
+        "needsReview": false
+      },
+      {
+        "scope": "profile",
+        "grants": "Read the member's name, profile picture and member id.",
+        "sensitivity": "n/a",
+        "note": "Open. The member id is needed as the post author when sharing.",
+        "confidence": "documented",
+        "sourceIds": [
+          "li-oidc",
+          "li-getting-access",
+          "li-share"
+        ],
+        "needsReview": false
+      },
+      {
+        "scope": "email",
+        "grants": "Read the member's primary email address.",
+        "sensitivity": "n/a",
+        "note": "Open. The email field is optional in responses; handle it being absent.",
+        "confidence": "documented",
+        "sourceIds": [
+          "li-oidc",
+          "li-getting-access"
+        ],
+        "needsReview": false
+      },
+      {
+        "scope": "w_member_social",
+        "grants": "Post, comment and react on behalf of the member.",
+        "sensitivity": "n/a",
+        "note": "Open: Share on LinkedIn. Limited to 150 requests per member and 100,000 per app per day.",
+        "confidence": "documented",
+        "sourceIds": [
+          "li-getting-access",
+          "li-share"
+        ],
+        "needsReview": false
+      },
+      {
+        "scope": "w_organization_social",
+        "grants": "Post, comment and react on behalf of a Company Page.",
+        "sensitivity": "n/a",
+        "note": "Vetted: Community Management API or Advertising API.",
+        "confidence": "documented",
+        "sourceIds": [
+          "li-increasing-access"
+        ],
+        "needsReview": true
+      },
+      {
+        "scope": "r_organization_social",
+        "grants": "Read a Company Page's posts, comments, likes and engagement data.",
+        "sensitivity": "n/a",
+        "note": "Vetted: Community Management API or Advertising API.",
+        "confidence": "documented",
+        "sourceIds": [
+          "li-increasing-access"
+        ],
+        "needsReview": true
+      },
+      {
+        "scope": "rw_organization_admin",
+        "grants": "Manage Company Pages and read their reporting data, for Pages where the member is an ADMINISTRATOR.",
+        "sensitivity": "n/a",
+        "note": "Vetted: Community Management API or Advertising API.",
+        "confidence": "documented",
+        "sourceIds": [
+          "li-increasing-access"
+        ],
+        "needsReview": true
+      },
+      {
+        "scope": "r_member_postAnalytics",
+        "grants": "Read analytics for the member's posts: impressions, reactions, comments, shares.",
+        "sensitivity": "n/a",
+        "note": "Vetted: Community Management API.",
+        "confidence": "documented",
+        "sourceIds": [
+          "li-increasing-access"
+        ],
+        "needsReview": true
+      },
+      {
+        "scope": "r_member_social",
+        "grants": "Read the member's own posts and activity.",
+        "sensitivity": "n/a",
+        "note": "Closed: LinkedIn is not accepting access requests for this permission.",
+        "confidence": "documented",
+        "sourceIds": [
+          "li-cm-overview"
+        ],
+        "needsReview": true
+      }
+    ]
+  },
+  "blockers": [
+    {
+      "id": "redirect-mismatch",
+      "title": "Redirect URI does not match",
+      "symptom": "401 `Redirect_uri doesn't match` at the authorization step, or 400 `invalid_redirect_uri` when exchanging the code.",
+      "fix": "Make the Auth tab redirect URL identical to your Composio auth config's: absolute, HTTPS, no `#`.",
+      "severity": "common",
+      "confidence": "documented",
+      "sourceIds": [
+        "li-auth-code-flow",
+        "composio-linkedin"
+      ],
+      "fixDetail": "Make the URL on the app's Auth tab identical to the redirect URI in your Composio auth config: absolute, HTTPS, no `#`."
+    },
+    {
+      "id": "invalid-scope",
+      "title": "Requested scope not granted to the app",
+      "symptom": "401 `Invalid scope` on the consent screen, or 403 Forbidden on API calls.",
+      "fix": "Request only scopes listed on the app's Auth tab; for 403s, check the member admins the Page.",
+      "severity": "common",
+      "confidence": "documented",
+      "sourceIds": [
+        "li-auth-code-flow",
+        "li-partner-support"
+      ],
+      "fixDetail": "Only request scopes listed on the app's Auth tab. Company Page scopes appear only after a product such as Community Management is approved. For 403s, also check that the member is an admin of the Page they are acting on."
+    },
+    {
+      "id": "cm-greyed-out",
+      "title": "Community Management request is greyed out",
+      "symptom": "The Request access button for Community Management API is disabled on the Products tab.",
+      "fix": "Create a new app on the same Page with no other products and request access there.",
+      "severity": "gotcha",
+      "confidence": "documented",
+      "sourceIds": [
+        "li-partner-support",
+        "li-cm-overview"
+      ],
+      "fixDetail": "The app already has other products or pending requests. Create a new app on the same Page with no products and apply from there."
+    },
+    {
+      "id": "cm-rejected",
+      "title": "Development tier request rejected",
+      "symptom": "The access request is denied after vetting, for example over a personal email address, an unverified organization or a restricted use case.",
+      "fix": "Fix the gap, create a new app and reapply, or file a vetting appeal with developer support.",
+      "severity": "hard-stop",
+      "confidence": "documented",
+      "sourceIds": [
+        "li-cm-app-review",
+        "li-partner-support"
+      ],
+      "fixDetail": "You cannot reapply with the same app. Fix the qualification gap, create a new app and submit a new request, or file a vetting appeal through LinkedIn's developer support form."
+    },
+    {
+      "id": "verification-link",
+      "title": "Page verification link expired or denied",
+      "symptom": "The Page super admin's link shows as expired, or the request was denied.",
+      "fix": "Generate a new link, but first resolve the admin's denial; links last 30 days.",
+      "severity": "gotcha",
+      "confidence": "documented",
+      "sourceIds": [
+        "li-help-verify-request"
+      ],
+      "fixDetail": "Links last 30 days. A denial invalidates every link generated for that app, so sort out the reason with the admin before generating a new one."
+    },
+    {
+      "id": "token-expiry",
+      "title": "Connections stop working after 60 days",
+      "symptom": "API calls fail with an expired token about two months after the user connected.",
+      "fix": "Plan a reconnect prompt: tokens last 60 days and refresh tokens are partner-only.",
+      "severity": "common",
+      "confidence": "documented",
+      "sourceIds": [
+        "li-auth-code-flow",
+        "li-refresh-tokens"
+      ],
+      "fixDetail": "LinkedIn access tokens last 60 days and programmatic refresh tokens are only enabled for approved partners. Without them the user has to go through the OAuth flow again; plan a reconnect prompt."
+    },
+    {
+      "id": "shared-rate-limit",
+      "title": "429 errors on the Composio-managed app",
+      "symptom": "Calls return 429 rate limit errors while using Composio's default LinkedIn app.",
+      "fix": "Use your own LinkedIn app and Composio auth config for production.",
+      "severity": "common",
+      "confidence": "documented",
+      "sourceIds": [
+        "composio-linkedin"
+      ],
+      "fixDetail": "The default app's quota is shared across users. Use your own LinkedIn app for production."
+    },
+    {
+      "id": "scope-change-invalidates",
+      "title": "Changing scopes logs users out",
+      "symptom": "Existing tokens stop working after you change the requested scopes.",
+      "fix": "Settle the scope list before onboarding users; a scope change forces re-authentication.",
+      "severity": "gotcha",
+      "confidence": "documented",
+      "sourceIds": [
+        "li-auth-code-flow"
+      ],
+      "fixDetail": "Requesting a different scope than was previously granted invalidates the member's earlier access tokens, and users must re-authenticate after scope changes. Settle the scope list before onboarding users."
+    }
+  ],
+  "nextSteps": {
+    "headline": "Paste the client ID and secret into a Composio custom auth config, then pass its id in `auth_configs`.",
+    "summary": "Once the LinkedIn app has your redirect URI and the products you need, point a Composio session at your own auth config.",
+    "actions": [
+      "In the Composio dashboard, create an auth config for the **LinkedIn** toolkit and choose **OAuth2** with your own credentials",
+      "Copy the redirect URI the dashboard shows and add it under **Auth** > **OAuth 2.0 settings** in the LinkedIn app",
+      "Paste the LinkedIn **Client ID** and **Client Secret**, request only scopes the app has been granted, then click **Create Auth Config**",
+      "Copy the auth config id (looks like `ac_1234abcd`)",
+      "Pass it in `auth_configs` keyed by `linkedin` when you create a session; toolkits you leave out keep using Composio-managed auth"
+    ],
+    "code": {
+      "language": "python",
+      "value": "from composio import Composio\n\ncomposio = Composio()\nsession = composio.create(\n    user_id=\"user_123\",\n    auth_configs={\"linkedin\": \"ac_your_linkedin_config\"},\n)"
+    }
+  },
+  "verification": {
+    "tested": [],
+    "documented": [
+      "Only Sign In with LinkedIn using OpenID Connect (`openid`, `profile`, `email`) and Share on LinkedIn (`w_member_social`) are open to every developer; most other permissions need LinkedIn's approval.",
+      "Community Management API access is limited to registered legal organizations with commercial use cases, needs a verified business email and a Page-verified app, and has Development and Standard tiers.",
+      "Community Management must be the only product on its app; a rejected app cannot reapply.",
+      "Access tokens last 60 days; programmatic refresh tokens (365 days) are only for approved partners.",
+      "Redirect URLs must be absolute HTTPS URLs without `#` and match one saved on the app's Auth tab."
+    ]
+  },
+  "sources": [
+    {
+      "id": "composio-linkedin",
+      "url": "https://docs.composio.dev/toolkits/linkedin",
+      "title": "LinkedIn toolkit",
+      "type": "vendor",
+      "publisher": "Composio Docs",
+      "fetchedAt": "2026-12-06"
+    },
+    {
+      "id": "composio-managed-auth",
+      "url": "https://docs.composio.dev/toolkits/managed-auth",
+      "title": "Managed auth",
+      "type": "vendor",
+      "publisher": "Composio Docs",
+      "fetchedAt": "2026-12-06"
+    },
+    {
+      "id": "composio-custom-app",
+      "url": "https://docs.composio.dev/docs/authentication/custom-app-vs-managed-app",
+      "title": "Custom app vs managed app",
+      "type": "vendor",
+      "publisher": "Composio Docs",
+      "fetchedAt": "2026-12-06"
+    },
+    {
+      "id": "li-getting-access",
+      "url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/getting-access",
+      "title": "Getting Access to LinkedIn APIs",
+      "type": "official",
+      "publisher": "Microsoft Learn (LinkedIn)",
+      "fetchedAt": "2026-12-06"
+    },
+    {
+      "id": "li-auth-code-flow",
+      "url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/authorization-code-flow",
+      "title": "LinkedIn 3-Legged OAuth Flow",
+      "type": "official",
+      "publisher": "Microsoft Learn (LinkedIn)",
+      "fetchedAt": "2026-12-06"
+    },
+    {
+      "id": "li-refresh-tokens",
+      "url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/programmatic-refresh-tokens",
+      "title": "Refresh Tokens with OAuth 2.0",
+      "type": "official",
+      "publisher": "Microsoft Learn (LinkedIn)",
+      "fetchedAt": "2026-12-06"
+    },
+    {
+      "id": "li-oidc",
+      "url": "https://learn.microsoft.com/en-us/linkedin/consumer/integrations/self-serve/sign-in-with-linkedin-v2",
+      "title": "Sign In with LinkedIn using OpenID Connect",
+      "type": "official",
+      "publisher": "Microsoft Learn (LinkedIn)",
+      "fetchedAt": "2026-12-06"
+    },
+    {
+      "id": "li-share",
+      "url": "https://learn.microsoft.com/en-us/linkedin/consumer/integrations/self-serve/share-on-linkedin",
+      "title": "Share on LinkedIn",
+      "type": "official",
+      "publisher": "Microsoft Learn (LinkedIn)",
+      "fetchedAt": "2026-12-06"
+    },
+    {
+      "id": "li-cm-overview",
+      "url": "https://learn.microsoft.com/en-us/linkedin/marketing/community-management/community-management-overview",
+      "title": "Community Management - Overview",
+      "type": "official",
+      "publisher": "Microsoft Learn (LinkedIn)",
+      "fetchedAt": "2026-12-06"
+    },
+    {
+      "id": "li-cm-app-review",
+      "url": "https://learn.microsoft.com/en-us/linkedin/marketing/community-management-app-review",
+      "title": "Community Management App Review",
+      "type": "official",
+      "publisher": "Microsoft Learn (LinkedIn)",
+      "fetchedAt": "2026-12-06"
+    },
+    {
+      "id": "li-increasing-access",
+      "url": "https://learn.microsoft.com/en-us/linkedin/marketing/increasing-access",
+      "title": "Increasing Access",
+      "type": "official",
+      "publisher": "Microsoft Learn (LinkedIn)",
+      "fetchedAt": "2026-12-06"
+    },
+    {
+      "id": "li-marketing-quickstart",
+      "url": "https://learn.microsoft.com/en-us/linkedin/marketing/quick-start",
+      "title": "Quick Start (Marketing APIs)",
+      "type": "official",
+      "publisher": "Microsoft Learn (LinkedIn)",
+      "fetchedAt": "2026-12-06"
+    },
+    {
+      "id": "li-restricted-use",
+      "url": "https://learn.microsoft.com/en-us/linkedin/marketing/restricted-use-cases",
+      "title": "Restricted Uses of LinkedIn Marketing APIs and Data",
+      "type": "official",
+      "publisher": "Microsoft Learn (LinkedIn)",
+      "fetchedAt": "2026-12-06"
+    },
+    {
+      "id": "li-partner-support",
+      "url": "https://learn.microsoft.com/en-us/linkedin/shared/linkedin-api-partner-support-guide",
+      "title": "LinkedIn API Partner Support",
+      "type": "official",
+      "publisher": "Microsoft Learn (LinkedIn)",
+      "fetchedAt": "2026-12-06"
+    },
+    {
+      "id": "li-help-associate-page",
+      "url": "https://www.linkedin.com/help/linkedin/answer/a548360/associate-an-app-with-a-linkedin-page",
+      "title": "Associate an app with a LinkedIn Page",
+      "type": "official",
+      "publisher": "LinkedIn Help",
+      "fetchedAt": "2026-12-06"
+    },
+    {
+      "id": "li-help-verify-request",
+      "url": "https://www.linkedin.com/help/learning/answer/a1665329",
+      "title": "Send an app verification request for a LinkedIn Page",
+      "type": "official",
+      "publisher": "LinkedIn Help",
+      "fetchedAt": "2026-12-06"
+    }
+  ],
+  "openQuestions": [
+    "LinkedIn publishes no review timeline for Community Management Development or Standard tier; the wait range here is a guess.",
+    "Whether Page super admin verification is required for self-serve products, or only for vetted products such as Community Management. LinkedIn's docs only state it as a Community Management requirement.",
+    "Whether Community Management approval comes with programmatic refresh tokens. One LinkedIn page says they are for all approved Marketing Developer Platform partners, another says a limited set of partners.",
+    "Whether Composio's managed LinkedIn app has any Company Page scopes; its docs only list the default `openid`, `profile`, `email`, `w_member_social` set.",
+    "How Composio handles LinkedIn connections at the 60-day expiry when no refresh token is issued."
+  ],
+  "gates": {
+    "registration": {
+      "status": "review",
+      "note": "Self-serve, but the app needs a Company Page and super admin verification.",
+      "confidence": "documented",
+      "sourceIds": [
+        "li-help-associate-page",
+        "li-help-verify-request",
+        "li-marketing-quickstart"
+      ]
+    },
+    "scope": {
+      "status": "gated",
+      "note": "`openid`, `profile`, `email`, `w_member_social` are open; Page scopes need Community Management.",
+      "confidence": "documented",
+      "sourceIds": [
+        "li-getting-access",
+        "li-increasing-access",
+        "li-cm-app-review"
+      ]
+    },
+    "distribution": {
+      "status": "open",
+      "note": "Any member can connect to self-serve products; Company Page access needs approval.",
+      "confidence": "documented",
+      "sourceIds": [
+        "li-getting-access",
+        "li-increasing-access"
+      ]
+    },
+    "listing": {
+      "status": "n/a",
+      "note": "The guide describes no marketplace listing step.",
+      "confidence": "inferred",
+      "sourceIds": []
+    }
+  },
+  "useCases": [
+    {
+      "id": "member-signin-post",
+      "name": "Sign in + post as the member",
+      "scopes": [
+        "openid",
+        "profile",
+        "email",
+        "w_member_social"
+      ],
+      "tier": 1,
+      "approvalWait": {
+        "min": 0,
+        "max": 0,
+        "unit": "minutes"
+      },
+      "note": "Self-serve and instant. Most agent builders start here.",
+      "common": true,
+      "confidence": "documented",
+      "sourceIds": [
+        "li-getting-access",
+        "li-oidc",
+        "li-share"
+      ]
+    },
+    {
+      "id": "company-page",
+      "name": "Manage Company Pages",
+      "scopes": [
+        "w_organization_social",
+        "r_organization_social",
+        "rw_organization_admin"
+      ],
+      "tier": 4,
+      "approvalWait": {
+        "min": 1,
+        "max": 8,
+        "unit": "weeks"
+      },
+      "note": "Community Management API; common for brand agents. Wait is our estimate.",
+      "common": true,
+      "confidence": "inferred",
+      "sourceIds": [
+        "li-partner-support",
+        "li-help-verify-request",
+        "li-increasing-access"
+      ]
+    },
+    {
+      "id": "post-analytics",
+      "name": "Read member post analytics",
+      "scopes": [
+        "r_member_postAnalytics"
+      ],
+      "tier": 4,
+      "approvalWait": {
+        "min": 1,
+        "max": 8,
+        "unit": "weeks"
+      },
+      "note": "Needs Community Management API; less common, so it does not set the app tier.",
+      "common": false,
+      "confidence": "inferred",
+      "sourceIds": [
+        "li-increasing-access"
+      ]
+    }
+  ],
+  "lastVerified": "2026-12-06",
+  "origin": "library"
+}

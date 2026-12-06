@@ -1,0 +1,773 @@
+{
+  "schemaVersion": 2,
+  "slug": "notion",
+  "name": "Notion",
+  "website": "https://www.notion.com",
+  "developerPortal": "https://app.notion.com/developers/connections",
+  "logo": {
+    "simpleIcons": "notion"
+  },
+  "category": "Productivity",
+  "verdict": "Public OAuth connection works for any workspace as soon as it's created. Notion only reviews it if you want a Marketplace listing.",
+  "keyPoints": [
+    "No Notion review. A public connection works in any workspace as soon as you create it.",
+    "During sign-in, users pick which pages your app can see. It can't read anything else.",
+    "A Marketplace listing is optional. Notion reviews listings in about 5–10 business days."
+  ],
+  "overview": "You create a public connection in Notion's Developer portal, choose OAuth, set it as installable in any workspace, and get a client ID and secret straight away. Notion doesn't review a connection before people can authorize it; review applies only if you list it on the Notion Marketplace, which is optional. Notion doesn't use OAuth scopes: you turn on capabilities (read, update, insert content, comments, user info) in the connection settings, and each user picks which pages to share during authorization.",
+  "composio": {
+    "toolkitSlug": "notion",
+    "managedAuth": "available",
+    "note": {
+      "text": "Composio-managed OAuth is available for Notion, so you can start without your own connection. Create your own public connection when you want users to see your connection's name on Notion's consent screen, choose your own capabilities, and get your own provider rate limits instead of sharing Composio's app. Composio's OAuth flow requires a public connection; an internal connection secret only works with the API key scheme.",
+      "confidence": "documented",
+      "sourceIds": [
+        "composio-notion",
+        "composio-managed",
+        "composio-custom-vs-managed"
+      ]
+    },
+    "docsUrl": "https://docs.composio.dev/toolkits/notion"
+  },
+  "tier": {
+    "level": 1,
+    "reason": {
+      "text": "Tier 1. No Notion review to authorize; review applies only to an optional Marketplace listing.",
+      "confidence": "documented",
+      "sourceIds": [
+        "notion-authorization",
+        "notion-public-overview",
+        "notion-marketplace",
+        "notion-connections-overview"
+      ]
+    }
+  },
+  "time": {
+    "activeEffort": {
+      "min": 10,
+      "max": 30,
+      "unit": "minutes",
+      "confidence": "inferred",
+      "sourceIds": [
+        "notion-public-overview",
+        "composio-notion"
+      ],
+      "note": "Creating the connection (name, OAuth, redirect URI, installation scope), setting capabilities, and creating the Composio auth config. Based on the length of the documented flows, not timed."
+    },
+    "approvalWait": {
+      "min": 0,
+      "max": 0,
+      "unit": "minutes",
+      "confidence": "documented",
+      "sourceIds": [
+        "notion-authorization",
+        "notion-marketplace"
+      ],
+      "note": "No review is needed to use the connection. An optional Marketplace listing is reviewed separately; Notion says to expect a reply within 5-10 business days."
+    },
+    "canTestBeforeApproval": {
+      "text": "Yes. You can run the OAuth flow as soon as the client credentials and redirect URI are set; there is nothing to approve unless you list on the Marketplace.",
+      "confidence": "documented",
+      "sourceIds": [
+        "notion-authorization"
+      ]
+    }
+  },
+  "agentVsYou": {
+    "agentCan": [
+      {
+        "text": "Read Notion's and Composio's docs and pick the capabilities your tools need.",
+        "confidence": "inferred",
+        "sourceIds": []
+      },
+      {
+        "text": "Draft the connection name and, if you want a Marketplace listing, the description, category and tags.",
+        "confidence": "inferred",
+        "sourceIds": [
+          "notion-marketplace"
+        ]
+      },
+      {
+        "text": "Fill in the Developer portal form and the Composio auth config if it is working in a browser session where you are already logged in.",
+        "confidence": "inferred",
+        "sourceIds": []
+      },
+      {
+        "text": "Write the session code that passes your auth config id to Composio.",
+        "confidence": "inferred",
+        "sourceIds": [
+          "composio-custom-vs-managed"
+        ]
+      }
+    ],
+    "youMust": [
+      {
+        "text": "Log in to Notion in the workspace that should be the connection's development workspace; it can't be changed later.",
+        "confidence": "documented",
+        "sourceIds": [
+          "notion-public-overview"
+        ]
+      },
+      {
+        "text": "Choose the installation scope; it can't be changed after creation.",
+        "confidence": "documented",
+        "sourceIds": [
+          "notion-public-overview",
+          "notion-authorization"
+        ]
+      },
+      {
+        "text": "Copy the OAuth client secret into a safe place and paste it into Composio.",
+        "confidence": "inferred",
+        "sourceIds": [
+          "notion-public-overview"
+        ]
+      },
+      {
+        "text": "Pick the pages to share when you test the connection, and tell your users they have to do the same.",
+        "confidence": "documented",
+        "sourceIds": [
+          "notion-authorization",
+          "composio-notion"
+        ]
+      }
+    ]
+  },
+  "requirements": [
+    {
+      "id": "notion-workspace",
+      "title": "A Notion account in the workspace you will develop in",
+      "detail": "The workspace you're in when you click New connection becomes the connection's development workspace and can't be changed. Switch workspaces in the sidebar first if needed. Workspace owners of that workspace can manage the connection.",
+      "when": "always",
+      "confidence": "documented",
+      "sourceIds": [
+        "notion-public-overview",
+        "notion-connections-overview"
+      ]
+    },
+    {
+      "id": "any-workspace-scope",
+      "title": "Installation scope set to Any workspace",
+      "detail": "To let users in other workspaces authorize your connection, set Installable in to Any workspace. The alternative limits it to workspaces you select. You can't change this after creation, and only Any workspace connections are eligible for a Marketplace listing.",
+      "when": "always",
+      "confidence": "documented",
+      "sourceIds": [
+        "notion-public-overview",
+        "notion-authorization"
+      ]
+    },
+    {
+      "id": "redirect-uri",
+      "title": "Composio's redirect URI added to the connection",
+      "detail": "Add the redirect URI from your Composio auth config under the connection's OAuth redirect URIs. Composio's docs say it must match exactly: HTTPS, no trailing slash, no fragments or wildcards.",
+      "when": "always",
+      "confidence": "documented",
+      "sourceIds": [
+        "composio-notion",
+        "notion-public-overview"
+      ]
+    },
+    {
+      "id": "marketplace-listing",
+      "title": "Marketplace listing details and review (optional)",
+      "detail": "Only if you want to appear on the Notion Marketplace: fill the listing (name, description, category, tags, images, logo) in the Listings section and submit it. Notion reviews every submission and says to expect a reply within 5-10 business days.",
+      "when": "publishing",
+      "confidence": "documented",
+      "sourceIds": [
+        "notion-marketplace",
+        "notion-authorization"
+      ]
+    },
+    {
+      "id": "enterprise-allowlist",
+      "title": "Workspace owners may block connections",
+      "detail": "On some plans, workspace owners can allow or block specific connections and keep an approved list. A blocked connection shows a lock and can't be used, so users in those workspaces need their owner to allow your connection.",
+      "when": "conditional",
+      "confidence": "documented",
+      "sourceIds": [
+        "notion-help-connections"
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "choose-type",
+      "phase": "Before you start",
+      "title": "Confirm you need a public OAuth connection",
+      "owner": "agent+you",
+      "time": "5 min",
+      "body": "Notion offers personal access tokens, internal connections (one workspace, static token), and OAuth/public connections (each user authorizes separately). Composio's own-app OAuth flow needs a public connection. Decide which workspace will be the development workspace before you start, because it can't be changed.",
+      "agentNote": "An agent can compare the connection types against your use case. You pick the development workspace.",
+      "confidence": "documented",
+      "sourceIds": [
+        "notion-connections-overview",
+        "composio-notion",
+        "notion-public-overview"
+      ],
+      "detail": "Use a public OAuth connection; Composio's own-app flow needs one. Pick the development workspace first, since it is fixed."
+    },
+    {
+      "id": "composio-redirect",
+      "phase": "Before you start",
+      "title": "Get the redirect URI from Composio",
+      "owner": "you",
+      "time": "2 min",
+      "body": "Start an auth config in the Composio dashboard to see the redirect URI Notion needs. Composio's Notion toolkit page lists `https://backend.composio.dev/api/v1/auth-apps/add`; use exactly what your dashboard shows if it differs.",
+      "actions": [
+        "Composio dashboard → Auth Configs → Create",
+        "Select the `notion` toolkit and choose OAuth2",
+        "Choose to use your own developer authentication and copy the redirect URI shown"
+      ],
+      "confidence": "documented",
+      "sourceIds": [
+        "composio-custom-vs-managed",
+        "composio-notion"
+      ],
+      "detail": "Start a Composio auth config for `notion` (OAuth2) and copy the redirect URI it shows."
+    },
+    {
+      "id": "create-connection",
+      "phase": "Register the app",
+      "title": "Create the public connection",
+      "owner": "agent+you",
+      "time": "5 min",
+      "body": "Create the connection in Notion's Developer portal. Pick Any workspace for Installable in; this can't be changed later.",
+      "actions": [
+        "Open https://app.notion.com/developers/connections and go to the Developer connections tab",
+        "Click New connection",
+        "Enter a connection name",
+        "Choose OAuth as the authentication method",
+        "Add the Composio redirect URI under redirect URIs",
+        "Set Installable in to Any workspace",
+        "Click Create connection"
+      ],
+      "values": [
+        {
+          "label": "Redirect URI",
+          "value": "Paste the redirect URI from your Composio auth config (Composio docs list https://backend.composio.dev/api/v1/auth-apps/add)"
+        },
+        {
+          "label": "Installable in",
+          "value": "Any workspace"
+        }
+      ],
+      "agentNote": "An agent can fill this form if it is driving a browser where you are already logged in to Notion. Double-check the installation scope yourself before you click Create.",
+      "confidence": "documented",
+      "sourceIds": [
+        "notion-public-overview",
+        "notion-authorization",
+        "composio-notion"
+      ],
+      "detail": "Create a public OAuth connection in the Developer portal with Installable in set to Any workspace."
+    },
+    {
+      "id": "capabilities",
+      "phase": "Configure",
+      "title": "Turn on capabilities",
+      "owner": "agent+you",
+      "time": "3 min",
+      "body": "On the Configuration tab, enable only the capabilities your tools need. Capabilities replace OAuth scopes. If you change them after users have connected, those users must re-authenticate, so get this right before you share the connection.",
+      "actions": [
+        "Developer portal → your connection → Configuration",
+        "Pick content capabilities (Read, Update, Insert)",
+        "Pick comment capabilities if needed (Read comments, Insert comments)",
+        "Pick a user information level (none, without email, with email)",
+        "Save"
+      ],
+      "agentNote": "An agent can map each Notion tool you plan to call to the capability it needs and propose the smallest set.",
+      "confidence": "documented",
+      "sourceIds": [
+        "notion-public-overview",
+        "notion-capabilities",
+        "composio-notion"
+      ],
+      "detail": "Enable only the capabilities your tools need; changing them later forces users to re-authenticate."
+    },
+    {
+      "id": "copy-credentials",
+      "phase": "Configure",
+      "title": "Copy the OAuth client ID and secret",
+      "owner": "you",
+      "time": "1 min",
+      "body": "The Configuration tab shows the OAuth client ID, the OAuth client secret and the authorization URL. Keep the secret out of source code and version control.",
+      "actions": [
+        "Developer portal → your connection → Configuration",
+        "Copy OAuth client ID",
+        "Copy OAuth client secret"
+      ],
+      "confidence": "documented",
+      "sourceIds": [
+        "notion-public-overview",
+        "notion-authorization"
+      ],
+      "detail": "Copy the OAuth client ID and secret from the Configuration tab; keep the secret out of source control."
+    },
+    {
+      "id": "optional-template",
+      "phase": "Configure",
+      "title": "Optional: add a template page",
+      "owner": "agent+you",
+      "time": "5 min",
+      "body": "If you set a public page URL in the Notion URL for optional template field, users can duplicate that template during authorization, and the copy is shared with your connection automatically. This saves users from having to pick pages by hand.",
+      "actions": [
+        "Developer portal → your connection → Configuration → Basic information",
+        "Fill Notion URL for optional template with a public Notion page URL"
+      ],
+      "agentNote": "An agent can draft the template page content; you publish the page and paste its URL.",
+      "confidence": "documented",
+      "sourceIds": [
+        "notion-authorization"
+      ],
+      "detail": "Optionally set a public template page URL so users duplicate it during authorization."
+    },
+    {
+      "id": "create-auth-config",
+      "phase": "Connect to Composio",
+      "title": "Create the Composio auth config",
+      "owner": "you",
+      "time": "3 min",
+      "body": "Paste the client ID and secret into the auth config you started. Leave scopes empty, since Notion uses capabilities instead. Click Create Auth Config and copy the id, which looks like `ac_1234abcd`.",
+      "actions": [
+        "Composio dashboard → Auth Configs → your Notion config",
+        "Paste Client ID and Client Secret",
+        "Leave scopes empty",
+        "Click Create Auth Config and copy the `ac_...` id"
+      ],
+      "confidence": "documented",
+      "sourceIds": [
+        "composio-custom-vs-managed",
+        "composio-notion"
+      ],
+      "detail": "Paste the client ID and secret into the Composio auth config, leave scopes empty, and copy the `ac_...` id."
+    },
+    {
+      "id": "test-connection",
+      "phase": "Connect to Composio",
+      "title": "Pass the auth config to your session and test a connection",
+      "owner": "agent+you",
+      "time": "5 min",
+      "body": "Pass the auth config id in `auth_configs` keyed by `notion`; toolkits you leave out keep using Composio-managed auth. Connect your own account: Notion shows your connection's capabilities, then a page picker. Pick the pages the agent should reach (sharing a parent page also shares its children), then confirm the connected account shows as Active.",
+      "agentNote": "An agent can write and run the session code. You click through Notion's consent screen and choose pages.",
+      "confidence": "documented",
+      "sourceIds": [
+        "composio-custom-vs-managed",
+        "composio-notion",
+        "notion-authorization"
+      ],
+      "detail": "Pass the auth config id in `auth_configs`, connect your own account, pick pages, and check it is Active."
+    },
+    {
+      "id": "user-page-access",
+      "phase": "Go live",
+      "title": "Tell users how page access works",
+      "owner": "agent",
+      "time": "10 min",
+      "body": "Each workspace member authorizes separately, and only the authorizing user can share pages with the connection. Users can add more pages later from a page's ••• menu → More → Add connections. Put this in your onboarding text so users don't think the agent is broken when it can't see a page.",
+      "agentNote": "An agent can write the onboarding copy and a short help article.",
+      "confidence": "documented",
+      "sourceIds": [
+        "notion-authorization",
+        "notion-help-connections"
+      ],
+      "detail": "Tell users each person authorizes separately and can add pages later from a page's Add connections menu."
+    },
+    {
+      "id": "marketplace",
+      "phase": "Go live",
+      "title": "Optional: list on the Notion Marketplace",
+      "owner": "agent+you",
+      "time": "30 min active, then 5-10 business days (waiting)",
+      "body": "Listing is optional; the connection already works through its OAuth flow without it. If you want to be discoverable, fill in a listing in the Listings section (name, description, category, tags, images, logo, linked public connection) and submit it. Only connections installable in Any workspace are eligible.",
+      "actions": [
+        "Developer portal → Listings",
+        "Fill the listing fields and link your public connection",
+        "Submit for review and watch your email"
+      ],
+      "agentNote": "An agent can draft the description, pick a category and tags, and prepare image captions. You submit it and answer Notion's reviewers.",
+      "confidence": "documented",
+      "sourceIds": [
+        "notion-marketplace",
+        "notion-public-overview"
+      ],
+      "detail": "Optionally submit a Marketplace listing for a reply in 5-10 business days; the connection works without it."
+    }
+  ],
+  "scopes": {
+    "summary": "Notion has no OAuth scopes. Access is the combination of the capabilities you enable on the connection and the pages each user shares during authorization (or later). In the Composio auth config, leave scopes empty. Notion has no sensitivity classes for capabilities.",
+    "items": [
+      {
+        "scope": "Read content",
+        "grants": "Read existing content in pages and databases shared with the connection.",
+        "sensitivity": "n/a",
+        "confidence": "documented",
+        "sourceIds": [
+          "notion-capabilities"
+        ],
+        "needsReview": false
+      },
+      {
+        "scope": "Update content",
+        "grants": "Update existing content in shared pages and databases.",
+        "sensitivity": "n/a",
+        "confidence": "documented",
+        "sourceIds": [
+          "notion-capabilities"
+        ],
+        "needsReview": false
+      },
+      {
+        "scope": "Insert content",
+        "grants": "Create new content in shared pages and databases.",
+        "sensitivity": "n/a",
+        "note": "Doesn't include reading full objects; pair it with Read content if the agent needs to see what it writes into.",
+        "confidence": "documented",
+        "sourceIds": [
+          "notion-capabilities"
+        ],
+        "needsReview": false
+      },
+      {
+        "scope": "Read comments",
+        "grants": "Read comments on a page or block.",
+        "sensitivity": "n/a",
+        "confidence": "documented",
+        "sourceIds": [
+          "notion-capabilities"
+        ],
+        "needsReview": false
+      },
+      {
+        "scope": "Insert comments",
+        "grants": "Add comments to a page or an existing discussion.",
+        "sensitivity": "n/a",
+        "confidence": "documented",
+        "sourceIds": [
+          "notion-capabilities"
+        ],
+        "needsReview": false
+      },
+      {
+        "scope": "User information without email addresses",
+        "grants": "User objects include name and profile image, but not email. Also governs the list-users and retrieve-user endpoints.",
+        "sensitivity": "n/a",
+        "confidence": "documented",
+        "sourceIds": [
+          "notion-capabilities"
+        ],
+        "needsReview": false
+      },
+      {
+        "scope": "User information including email addresses",
+        "grants": "User objects include name, profile image and email address.",
+        "sensitivity": "n/a",
+        "note": "Only pick this if your agent needs email addresses, for example to match Notion users to accounts in another system.",
+        "confidence": "documented",
+        "sourceIds": [
+          "notion-capabilities"
+        ],
+        "needsReview": false
+      }
+    ]
+  },
+  "blockers": [
+    {
+      "id": "page-not-shared",
+      "title": "Agent can't see a page",
+      "symptom": "The connection is Active, but API calls can't find a page or database the user can see in Notion.",
+      "fix": "Have the user share the page via Add connections, or reconnect and pick it.",
+      "severity": "common",
+      "confidence": "documented",
+      "sourceIds": [
+        "notion-authorization",
+        "notion-help-connections"
+      ],
+      "fixDetail": "The connection only reaches pages the user selected during authorization (and their children). Have the user share the page from its ••• menu → More → Add connections, or reconnect and pick it in the page picker. The picker only lists pages the user has full access to."
+    },
+    {
+      "id": "wrong-install-scope",
+      "title": "Connection limited to selected workspaces",
+      "symptom": "Users outside your chosen workspaces can't install the connection, and it isn't eligible for a Marketplace listing.",
+      "fix": "Create a new connection set to Any workspace; update the ID and secret in Composio.",
+      "severity": "gotcha",
+      "confidence": "documented",
+      "sourceIds": [
+        "notion-public-overview",
+        "notion-authorization"
+      ],
+      "fixDetail": "Installation scope can't be changed after creation. Create a new connection with Installable in set to Any workspace and update the client ID and secret in Composio."
+    },
+    {
+      "id": "redirect-mismatch",
+      "title": "Redirect URI doesn't match",
+      "symptom": "Authorization fails and Notion redirects back with an `error` parameter instead of a `code`.",
+      "fix": "Copy the redirect URI from your Composio auth config into Notion exactly.",
+      "severity": "common",
+      "confidence": "inferred",
+      "sourceIds": [
+        "composio-notion",
+        "notion-authorization"
+      ],
+      "fixDetail": "Make sure the redirect URI in the Notion connection is exactly the one in your Composio auth config: HTTPS, no trailing slash, no fragments or wildcards."
+    },
+    {
+      "id": "capabilities-changed",
+      "title": "Capability change not taking effect",
+      "symptom": "You enabled a new capability, but existing connections still can't perform the action.",
+      "fix": "Ask existing users to reconnect through Composio.",
+      "severity": "gotcha",
+      "confidence": "documented",
+      "sourceIds": [
+        "notion-capabilities"
+      ],
+      "fixDetail": "Users who authenticated before the change must re-authenticate. Ask them to reconnect through Composio."
+    },
+    {
+      "id": "connection-blocked",
+      "title": "Connection blocked by the workspace owner",
+      "symptom": "The user sees a lock on your connection in Notion and can't use it.",
+      "fix": "Ask a workspace owner to allow your connection.",
+      "severity": "gotcha",
+      "confidence": "documented",
+      "sourceIds": [
+        "notion-help-connections"
+      ],
+      "fixDetail": "The workspace limits which connections members can install. A workspace owner has to allow your connection."
+    },
+    {
+      "id": "internal-secret",
+      "title": "Internal connection secret used for OAuth",
+      "symptom": "You created an internal connection and have an `ntn_` or `secret_` token, but no client ID and secret for Composio's OAuth2 scheme.",
+      "fix": "Create a public connection; internal secrets only work with the API key scheme.",
+      "severity": "gotcha",
+      "confidence": "documented",
+      "sourceIds": [
+        "composio-notion"
+      ],
+      "fixDetail": "Internal secrets only work with Composio's API key scheme. For OAuth, create a public connection."
+    },
+    {
+      "id": "per-user-auth",
+      "title": "Teammates don't get access through your connection",
+      "symptom": "A colleague in the same workspace can't use pages you shared, or the agent can't see their pages.",
+      "fix": "Have each user authorize and share their own pages; one connected account per user.",
+      "severity": "gotcha",
+      "confidence": "documented",
+      "sourceIds": [
+        "notion-authorization",
+        "notion-connections-overview"
+      ],
+      "fixDetail": "Each workspace member must authorize separately, and only the authorizing user can share pages with the connection. Each user needs their own connected account."
+    }
+  ],
+  "nextSteps": {
+    "headline": "Paste the client ID and secret into a Composio auth config, then pass its id in `auth_configs`.",
+    "summary": "Once you have the OAuth client ID and secret, create a Notion auth config in Composio that uses your own credentials and pass its id to your sessions.",
+    "actions": [
+      "In the Composio dashboard, open Auth Configs, click Create, select the `notion` toolkit and choose OAuth2.",
+      "Copy the redirect URI the dashboard shows and confirm it is listed in your Notion connection's redirect URIs.",
+      "Choose your own developer authentication and paste the Client ID and Client Secret. Leave scopes empty.",
+      "Click Create Auth Config and copy the auth config id (for example `ac_1234abcd`).",
+      "Pass the id in `auth_configs` keyed by `notion` when you create a session. Toolkits you leave out keep using Composio-managed auth.",
+      "Connect a test account, pick pages in Notion's page picker, and check the connection is Active."
+    ],
+    "code": {
+      "language": "python",
+      "value": "from composio import Composio\n\ncomposio = Composio()\nsession = composio.create(\n    user_id=\"user_123\",\n    auth_configs={\"notion\": \"ac_your_notion_config\"},\n)"
+    }
+  },
+  "verification": {
+    "tested": [],
+    "documented": [
+      "You can start OAuth authorization as soon as client credentials and a redirect URI are configured; Marketplace submission or review is not required.",
+      "Marketplace listing is optional, needs Any workspace installation scope, and Notion says to expect a reply within 5-10 business days.",
+      "Installation scope and development workspace are fixed at creation.",
+      "Notion uses capabilities, not OAuth scopes; users choose which pages the connection can reach during authorization.",
+      "Refreshing a Notion access token returns a new access token and a new refresh token.",
+      "Composio-managed OAuth is available for Notion; your own connection requires the public (OAuth) type."
+    ]
+  },
+  "sources": [
+    {
+      "id": "notion-authorization",
+      "url": "https://developers.notion.com/guides/authorization/overview",
+      "title": "Authorization",
+      "type": "official",
+      "publisher": "Notion Developers",
+      "fetchedAt": "2026-12-06"
+    },
+    {
+      "id": "notion-public-overview",
+      "url": "https://developers.notion.com/guides/connections-and-tokens/public-integrations/overview",
+      "title": "Public integrations",
+      "type": "official",
+      "publisher": "Notion Developers",
+      "fetchedAt": "2026-12-06"
+    },
+    {
+      "id": "notion-marketplace",
+      "url": "https://developers.notion.com/guides/connections-and-tokens/public-integrations/marketplace-listing",
+      "title": "List on the Marketplace",
+      "type": "official",
+      "publisher": "Notion Developers",
+      "fetchedAt": "2026-12-06"
+    },
+    {
+      "id": "notion-connections-overview",
+      "url": "https://developers.notion.com/guides/connections-and-tokens/overview",
+      "title": "Connections and tokens overview",
+      "type": "official",
+      "publisher": "Notion Developers",
+      "fetchedAt": "2026-12-06"
+    },
+    {
+      "id": "notion-capabilities",
+      "url": "https://developers.notion.com/reference/capabilities",
+      "title": "Capabilities",
+      "type": "official",
+      "publisher": "Notion Developers",
+      "fetchedAt": "2026-12-06"
+    },
+    {
+      "id": "notion-help-connections",
+      "url": "https://www.notion.com/help/add-and-manage-connections-with-the-api",
+      "title": "Add and manage connections with the API",
+      "type": "official",
+      "publisher": "Notion Help Center",
+      "fetchedAt": "2026-12-06"
+    },
+    {
+      "id": "composio-notion",
+      "url": "https://docs.composio.dev/toolkits/notion",
+      "title": "Notion toolkit",
+      "type": "vendor",
+      "publisher": "Composio Docs",
+      "fetchedAt": "2026-12-06"
+    },
+    {
+      "id": "composio-managed",
+      "url": "https://docs.composio.dev/toolkits/managed-auth",
+      "title": "Managed auth",
+      "type": "vendor",
+      "publisher": "Composio Docs",
+      "fetchedAt": "2026-12-06"
+    },
+    {
+      "id": "composio-custom-vs-managed",
+      "url": "https://docs.composio.dev/docs/authentication/custom-app-vs-managed-app",
+      "title": "Custom app vs managed app",
+      "type": "vendor",
+      "publisher": "Composio Docs",
+      "fetchedAt": "2026-12-06"
+    }
+  ],
+  "openQuestions": [
+    "Notion's docs don't state how long OAuth access tokens or refresh tokens last.",
+    "The docs we read don't list company name, website, privacy policy, terms or support email as required fields, either for creating a public connection or for a Marketplace listing. Older versions of Notion's flow asked for these; we could not confirm whether the current Developer portal still does.",
+    "Notion's public-integrations page mentions a security review for Marketplace listings; the Marketplace page itself only describes a review of each submission. The scope of that review is not spelled out.",
+    "The docs don't say who in a workspace can create a public connection (any member, or owners only).",
+    "Notion's docs don't name the exact error returned for a redirect URI mismatch; the blocker text here is inferred from Composio's exact-match requirement and Notion's general OAuth error handling.",
+    "The older dashboard URL notion.so/profile/integrations still redirects (to notion.com/profile/integrations), but current docs point to app.notion.com/developers/connections. We did not log in to confirm both reach the same page."
+  ],
+  "gates": {
+    "registration": {
+      "status": "open",
+      "note": "Create a public OAuth connection in the Developer portal; no approval.",
+      "confidence": "documented",
+      "sourceIds": [
+        "notion-public-overview",
+        "notion-authorization"
+      ]
+    },
+    "scope": {
+      "status": "open",
+      "note": "Capabilities replace scopes; enabling them triggers no review.",
+      "confidence": "documented",
+      "sourceIds": [
+        "notion-capabilities",
+        "notion-public-overview"
+      ]
+    },
+    "distribution": {
+      "status": "open",
+      "note": "Any workspace can authorize if Installable in is Any workspace.",
+      "confidence": "documented",
+      "sourceIds": [
+        "notion-authorization",
+        "notion-public-overview"
+      ]
+    },
+    "listing": {
+      "status": "review",
+      "note": "Optional Marketplace listing; Notion reviews it, reply in 5-10 business days.",
+      "confidence": "documented",
+      "sourceIds": [
+        "notion-marketplace"
+      ]
+    }
+  },
+  "useCases": [
+    {
+      "id": "read-pages",
+      "name": "Read pages and databases",
+      "scopes": [
+        "Read content"
+      ],
+      "tier": 1,
+      "approvalWait": {
+        "min": 0,
+        "max": 0,
+        "unit": "minutes"
+      },
+      "note": "Only pages the user shares during authorization.",
+      "common": true,
+      "confidence": "documented",
+      "sourceIds": [
+        "notion-capabilities",
+        "notion-authorization"
+      ]
+    },
+    {
+      "id": "write-pages",
+      "name": "Write pages and comments",
+      "scopes": [
+        "Read content",
+        "Update content",
+        "Insert content",
+        "Insert comments"
+      ],
+      "tier": 1,
+      "approvalWait": {
+        "min": 0,
+        "max": 0,
+        "unit": "minutes"
+      },
+      "note": "Insert content alone can't read what it writes; add Read content.",
+      "common": true,
+      "confidence": "documented",
+      "sourceIds": [
+        "notion-capabilities"
+      ]
+    },
+    {
+      "id": "read-user-emails",
+      "name": "Read user email addresses",
+      "scopes": [
+        "User information including email addresses"
+      ],
+      "tier": 1,
+      "approvalWait": {
+        "min": 0,
+        "max": 0,
+        "unit": "minutes"
+      },
+      "note": "Only if the agent must match Notion users to other systems.",
+      "common": false,
+      "confidence": "documented",
+      "sourceIds": [
+        "notion-capabilities"
+      ]
+    }
+  ],
+  "lastVerified": "2026-12-06",
+  "origin": "library"
+}

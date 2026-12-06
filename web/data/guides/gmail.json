@@ -1,0 +1,1234 @@
+{
+  "schemaVersion": 2,
+  "slug": "gmail",
+  "name": "Gmail",
+  "website": "https://www.google.com/gmail/",
+  "developerPortal": "https://console.cloud.google.com/auth/overview",
+  "logo": {
+    "simpleIcons": "gmail"
+  },
+  "category": "Email",
+  "verdict": "Restricted Gmail scopes mean full OAuth verification plus a paid annual CASA security assessment. Test users work on day one.",
+  "keyPoints": [
+    "Reading mail needs restricted scopes (`gmail.readonly` or `gmail.modify`).",
+    "Up to 100 test users can connect today. In Testing mode their access expires after 7 days.",
+    "Going public needs Google verification. Google estimates about 6 weeks for restricted scopes.",
+    "You also need a yearly CASA security assessment from an approved lab, which you pay for.",
+    "Avoid `https://mail.google.com/` unless you must permanently delete mail."
+  ],
+  "overview": "You register a Web application OAuth client in Google Cloud, enable the Gmail API, and configure the Google Auth Platform (Branding, Audience, Data Access). While the app is in Testing you can connect up to 100 test users right away, but their authorizations expire after 7 days. To let the public connect an agent that reads mail (`gmail.readonly` or `gmail.modify`, both restricted), you must pass brand verification, restricted scope verification, and an annual third-party CASA security assessment that you pay for. Google estimates about 6 weeks for restricted scope review alone, and does not guarantee it.",
+  "composio": {
+    "toolkitSlug": "gmail",
+    "managedAuth": "available",
+    "note": {
+      "text": "Composio offers managed OAuth for Gmail, so you can skip all of this to start. Bring your own app when you want your app name on Google's consent screen instead of Composio's, need scopes outside Composio's set, or want your own API quota instead of sharing it with other Composio customers. If you ship a branded Gmail agent to the public on your own client, Google's verification and the annual security assessment are your responsibility.",
+      "confidence": "documented",
+      "sourceIds": [
+        "composio-managed",
+        "composio-custom",
+        "composio-gmail",
+        "g-restricted"
+      ]
+    },
+    "docsUrl": "https://docs.composio.dev/toolkits/gmail"
+  },
+  "tier": {
+    "level": 3,
+    "reason": {
+      "text": "Reading mail needs restricted scopes: verification plus a yearly paid CASA security assessment.",
+      "confidence": "documented",
+      "sourceIds": [
+        "g-gmail-scopes",
+        "g-verif-reqs",
+        "g-restricted",
+        "g-security-assessment"
+      ]
+    }
+  },
+  "time": {
+    "activeEffort": {
+      "min": 3,
+      "max": 10,
+      "unit": "days",
+      "confidence": "inferred",
+      "sourceIds": [],
+      "note": "Your hands-on time across the whole process: about 1-2 hours to create the client and test it, then homepage and privacy policy work, domain verification, scope justifications, recording the demo video, answering reviewer emails, and fixing whatever the CASA scan finds. Spread over the approval wait, not consecutive."
+    },
+    "approvalWait": {
+      "min": 6,
+      "max": 16,
+      "unit": "weeks",
+      "confidence": "inferred",
+      "sourceIds": [
+        "g-faq",
+        "g-restricted",
+        "g-security-assessment"
+      ],
+      "note": "Google's FAQ estimates 2-3 business days for brand verification, 10 business days for sensitive scopes, and 6 weeks for restricted scopes, and says these are not guaranteed. The security assessment is the final step of restricted review, and Google does not publish how long it takes. The upper end assumes back-and-forth with reviewers and CASA remediation. It is our estimate."
+    },
+    "canTestBeforeApproval": {
+      "text": "Yes. Leave the app in Testing with External user type and add up to 100 test users. They can connect right away after clicking through the unverified-app warning, but their authorizations and refresh tokens expire 7 days after consent.",
+      "confidence": "documented",
+      "sourceIds": [
+        "g-audience",
+        "g-not-needed",
+        "g-oauth2",
+        "g-restricted"
+      ]
+    }
+  },
+  "agentVsYou": {
+    "agentCan": [
+      {
+        "text": "Read Google's scope tables and pick the narrowest Gmail scopes for your features.",
+        "confidence": "inferred",
+        "sourceIds": [
+          "g-gmail-scopes"
+        ]
+      },
+      {
+        "text": "Draft the privacy policy section on Google user data, the Limited Use disclosure, and a per-scope justification explaining why narrower scopes are not enough.",
+        "confidence": "inferred",
+        "sourceIds": [
+          "g-user-data-policy",
+          "g-restricted"
+        ]
+      },
+      {
+        "text": "Write the demo video script so it shows the consent screen with the exact scopes and each scope in use.",
+        "confidence": "inferred",
+        "sourceIds": [
+          "g-verif-reqs",
+          "g-restricted"
+        ]
+      },
+      {
+        "text": "Fill in Google Auth Platform and Composio dashboard forms if you are already signed in, and fix code issues found by the security assessment scan.",
+        "confidence": "inferred",
+        "sourceIds": []
+      }
+    ],
+    "youMust": [
+      {
+        "text": "Sign in to Google Cloud with an account that can create projects and enable APIs, and accept the Google API Services User Data Policy when creating the Google Auth Platform config.",
+        "confidence": "documented",
+        "sourceIds": [
+          "g-consent",
+          "composio-gmail"
+        ]
+      },
+      {
+        "text": "Prove you own the domain in Google Search Console, usually with a DNS TXT record, and host the homepage and privacy policy on it.",
+        "confidence": "documented",
+        "sourceIds": [
+          "g-verif-reqs",
+          "g-sensitive"
+        ]
+      },
+      {
+        "text": "Record the demo video and upload it to YouTube as Unlisted.",
+        "confidence": "documented",
+        "sourceIds": [
+          "g-restricted"
+        ]
+      },
+      {
+        "text": "Choose and pay a CASA-authorized assessor, and repeat the assessment every year. Google does not charge for it; the price is between you and the assessor.",
+        "confidence": "documented",
+        "sourceIds": [
+          "g-faq",
+          "g-security-assessment",
+          "ada-casa"
+        ]
+      },
+      {
+        "text": "Watch the developer contact inbox and reply to Google's Trust & Safety team during review and at annual recertification.",
+        "confidence": "documented",
+        "sourceIds": [
+          "g-restricted"
+        ]
+      }
+    ]
+  },
+  "requirements": [
+    {
+      "id": "google-cloud-project",
+      "title": "Google Cloud project with the Gmail API enabled",
+      "detail": "You need a Google account that can create a project and enable APIs. Without the Gmail API enabled, calls fail with a \"Gmail API has not been used in project\" error.",
+      "when": "always",
+      "confidence": "documented",
+      "sourceIds": [
+        "composio-gmail",
+        "g-consent"
+      ]
+    },
+    {
+      "id": "domain-homepage-privacy",
+      "title": "A domain you own, with a homepage and privacy policy on it",
+      "detail": "Brand verification checks for a homepage on a verified domain, a privacy policy linked from the homepage and the consent screen, and hosted on the same domain as the homepage.",
+      "when": "publishing",
+      "confidence": "documented",
+      "sourceIds": [
+        "g-verif-reqs",
+        "g-sensitive"
+      ]
+    },
+    {
+      "id": "search-console",
+      "title": "Domain ownership verified in Google Search Console",
+      "detail": "Every authorized domain on the project must be verified in Google Search Console.",
+      "when": "publishing",
+      "confidence": "documented",
+      "sourceIds": [
+        "g-verif-reqs",
+        "g-sensitive"
+      ]
+    },
+    {
+      "id": "demo-video",
+      "title": "Demo video",
+      "detail": "An unlisted YouTube video showing a user starting and granting access, the consent screen with the exact scopes requested, and how the app uses each sensitive or restricted scope.",
+      "when": "sensitive-scopes",
+      "confidence": "documented",
+      "sourceIds": [
+        "g-verif-reqs",
+        "g-restricted",
+        "g-sensitive"
+      ]
+    },
+    {
+      "id": "scope-justification",
+      "title": "Narrowest scopes, with written justification",
+      "detail": "Request only the narrowest scopes you need and explain for each one why a narrower scope will not work.",
+      "when": "sensitive-scopes",
+      "confidence": "documented",
+      "sourceIds": [
+        "g-verif-reqs",
+        "g-restricted"
+      ]
+    },
+    {
+      "id": "limited-use",
+      "title": "Comply with Limited Use and the Workspace data policy",
+      "detail": "Use Gmail data only to provide or improve prominent user-facing features. No selling or transferring to ad platforms or data brokers, no ad use, no credit decisions, no humans reading it except narrow exceptions, and no training AI models beyond that user's personalized model. Your privacy policy must disclose how you use Google user data.",
+      "when": "sensitive-scopes",
+      "confidence": "documented",
+      "sourceIds": [
+        "g-user-data-policy",
+        "g-workspace-policy",
+        "g-verif-reqs"
+      ]
+    },
+    {
+      "id": "permitted-app-type",
+      "title": "A permitted Gmail application type",
+      "detail": "Restricted Gmail scopes are allowed only for certain app types: email clients, backup, productivity (CRM, mail merge, delayed sending, generative AI summaries), and reporting or monitoring that improves the email experience.",
+      "when": "sensitive-scopes",
+      "confidence": "documented",
+      "sourceIds": [
+        "g-workspace-policy",
+        "g-restricted"
+      ]
+    },
+    {
+      "id": "casa",
+      "title": "Annual CASA security assessment",
+      "detail": "If your app requests restricted scopes and stores or transmits that data on servers, it must pass a security assessment by a Google-empanelled assessor using the App Defense Alliance CASA framework. Apps are assigned assurance level AL1 or AL2. You get a Letter of Validation, and you must reverify and reassess at least every 12 months.",
+      "when": "conditional",
+      "confidence": "documented",
+      "sourceIds": [
+        "g-security-assessment",
+        "g-restricted",
+        "g-gmail-scopes",
+        "g-faq"
+      ]
+    },
+    {
+      "id": "contacts",
+      "title": "Developer contact emails you actually read",
+      "detail": "Google's Trust & Safety team follows up by email during review and emails you when it is time to recertify.",
+      "when": "always",
+      "confidence": "documented",
+      "sourceIds": [
+        "g-restricted",
+        "g-verif-reqs"
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "check-exemptions",
+      "phase": "Before you start",
+      "title": "Check whether you need verification at all",
+      "owner": "agent",
+      "time": "10 min",
+      "body": "Google documents several cases that skip verification. If only you will use the app, Personal mode avoids the unverified-app screen. Internal apps (Internal user type, used only by people in your Google Workspace or Cloud Identity organization) skip the unverified-app screen and the 100-user cap. Apps in development, testing, or staging are not subject to verification, but the 100-user cap applies. Apps for a limited audience (fewer than 100 users) can stay unverified, but need verification to grow past 100. A Workspace admin can also mark your app as trusted for their domain. A public Gmail agent fits none of these.",
+      "agentNote": "An agent can compare your intended audience against Google's exemption list and tell you whether you are on the verification path.",
+      "confidence": "documented",
+      "sourceIds": [
+        "g-not-needed",
+        "g-unverified",
+        "g-audience"
+      ],
+      "detail": "Personal, Internal, testing and under-100-user apps skip verification. A public Gmail agent fits none."
+    },
+    {
+      "id": "pick-scopes",
+      "phase": "Before you start",
+      "title": "Pick the narrowest Gmail scopes",
+      "owner": "agent",
+      "time": "20 min",
+      "body": "For an agent that reads and sends mail, `gmail.modify` alone covers reading, composing, and sending. Alternatively, use `gmail.readonly` plus `gmail.send`. Do not request `https://mail.google.com/` unless you need to permanently delete mail, bypassing the trash. Requesting both `gmail.modify` and `gmail.readonly` is redundant, and reviewers ask why. Composio's default Gmail auth config requests `https://mail.google.com/`, so set your own scopes when you bring your own app.",
+      "values": [
+        {
+          "label": "Read + send (one scope)",
+          "value": "https://www.googleapis.com/auth/gmail.modify"
+        },
+        {
+          "label": "Read only",
+          "value": "https://www.googleapis.com/auth/gmail.readonly"
+        },
+        {
+          "label": "Send only",
+          "value": "https://www.googleapis.com/auth/gmail.send"
+        }
+      ],
+      "agentNote": "An agent can map each agent feature to the narrowest scope and draft the one-paragraph justification per scope you will need later.",
+      "confidence": "documented",
+      "sourceIds": [
+        "g-gmail-scopes",
+        "g-verif-reqs",
+        "composio-gmail"
+      ],
+      "detail": "Use `gmail.modify` alone, or `gmail.readonly` plus `gmail.send`. Avoid `https://mail.google.com/`."
+    },
+    {
+      "id": "homepage-privacy",
+      "phase": "Before you start",
+      "title": "Publish a homepage and privacy policy on your domain",
+      "owner": "agent+you",
+      "time": "2-6 hours",
+      "body": "Brand verification needs a homepage that describes the app, and a privacy policy linked from it, both on a domain you own. The privacy policy must say how the app accesses, uses, stores, and shares Google user data, and must comply with the Google API Services User Data Policy. Consider also stating plainly that your use of data from Google APIs follows that policy, including the Limited Use requirements.",
+      "agentNote": "An agent can draft the homepage copy, the Google user data section of the privacy policy, and the Limited Use statement. You publish them and check them with whoever owns your legal text.",
+      "confidence": "documented",
+      "sourceIds": [
+        "g-verif-reqs",
+        "g-sensitive",
+        "g-restricted",
+        "g-user-data-policy"
+      ],
+      "detail": "Host a homepage and a privacy policy covering Google user data on a domain you own."
+    },
+    {
+      "id": "create-project",
+      "phase": "Create the Google Cloud client",
+      "title": "Create or choose a Google Cloud project",
+      "owner": "you",
+      "time": "5 min",
+      "body": "Use a dedicated project for this app. Verification status, the user cap, and quota are tracked per project.",
+      "actions": [
+        "Open the Google Cloud console and use the project picker at the top.",
+        "Click **New project**, name it, and click **Create**."
+      ],
+      "confidence": "inferred",
+      "sourceIds": [],
+      "detail": "Use a dedicated project; verification status, user cap and quota are tracked per project."
+    },
+    {
+      "id": "enable-gmail-api",
+      "phase": "Create the Google Cloud client",
+      "title": "Enable the Gmail API",
+      "owner": "you",
+      "time": "2 min",
+      "body": "If the Gmail API page shows **Manage**, it is already enabled. Enabling an API needs project permissions.",
+      "actions": [
+        "Go to **APIs & Services > Library**.",
+        "Search for `Gmail API`, open it, and click **Enable**."
+      ],
+      "confidence": "documented",
+      "sourceIds": [
+        "composio-gmail"
+      ],
+      "detail": "Enable the Gmail API in the project; it needs project permissions."
+    },
+    {
+      "id": "branding-audience",
+      "phase": "Create the Google Cloud client",
+      "title": "Set up Google Auth Platform: Branding and Audience",
+      "owner": "agent+you",
+      "time": "10 min",
+      "body": "Choose **External** so any Google account can eventually connect. **Internal** is only for Google Workspace or Cloud Identity organizations and blocks outside users with an `org_internal` error. You must agree to the Google API Services User Data Policy here.",
+      "actions": [
+        "Go to **Menu > Google Auth Platform > Branding** and click **Get started**.",
+        "Under **App Information**, enter the app name and user support email. Click **Next**.",
+        "Under **Audience**, select **External**. Click **Next**.",
+        "Under **Contact Information**, enter an email you watch. Click **Next**.",
+        "Under **Finish**, accept the Google API Services User Data Policy, click **Continue**, then **Create**.",
+        "Back in **Branding**, add the app logo, homepage URL, privacy policy URL, terms of service URL, and your domain under **Authorized domains**."
+      ],
+      "agentNote": "If you are signed in, an agent can fill the forms. You accept the policy agreement.",
+      "confidence": "documented",
+      "sourceIds": [
+        "g-consent",
+        "g-audience",
+        "g-verif-reqs"
+      ],
+      "detail": "Choose External user type and accept the Google API Services User Data Policy."
+    },
+    {
+      "id": "data-access",
+      "phase": "Create the Google Cloud client",
+      "title": "Declare scopes under Data Access",
+      "owner": "agent+you",
+      "time": "5 min",
+      "body": "Declare exactly the scopes your app requests. The console labels each one non-sensitive, sensitive, or restricted.",
+      "actions": [
+        "Go to **Google Auth Platform > Data Access**.",
+        "Click **Add or remove scopes**.",
+        "Select or paste your Gmail scopes, then click **Save**."
+      ],
+      "values": [
+        {
+          "label": "Scope",
+          "value": "https://www.googleapis.com/auth/gmail.modify"
+        }
+      ],
+      "agentNote": "An agent can enter the scope list chosen earlier.",
+      "confidence": "documented",
+      "sourceIds": [
+        "g-consent",
+        "g-verif-center",
+        "g-restricted"
+      ],
+      "detail": "Declare exactly the scopes your app requests; the console labels each by sensitivity."
+    },
+    {
+      "id": "composio-redirect",
+      "phase": "Create the Google Cloud client",
+      "title": "Get the redirect URI from Composio",
+      "owner": "agent+you",
+      "time": "5 min",
+      "body": "Start a custom auth config in the Composio dashboard so it shows the redirect URI you need to give Google. Copy it exactly from the dashboard. It must match the `oauth_redirect_uri` field of your Composio auth config character for character.",
+      "actions": [
+        "In the Composio dashboard, click **Create** and select the **Gmail** toolkit.",
+        "Choose **OAuth2** as the auth scheme.",
+        "Copy the redirect URI the dashboard shows."
+      ],
+      "values": [
+        {
+          "label": "Authorized redirect URI",
+          "value": "<redirect URI shown in your Composio auth config>"
+        }
+      ],
+      "agentNote": "If you are signed in to Composio, an agent can open the form and read off the redirect URI.",
+      "confidence": "documented",
+      "sourceIds": [
+        "composio-custom",
+        "composio-gmail"
+      ],
+      "detail": "Start a custom auth config in Composio and copy the redirect URI it shows."
+    },
+    {
+      "id": "create-client",
+      "phase": "Create the Google Cloud client",
+      "title": "Create a Web application OAuth client",
+      "owner": "you",
+      "time": "5 min",
+      "body": "Google shows the full client secret only once, when you create the client. Download it right away. Later the console shows only the last four characters, and a lost secret has to be rotated. Redirect URIs must use HTTPS, except localhost.",
+      "actions": [
+        "Go to **Google Auth Platform > Clients** and click **Create client**.",
+        "Set **Application type** to **Web application** and enter a name (only shown in the console).",
+        "Under **Authorized redirect URIs**, click **Add URI** and paste the Composio redirect URI.",
+        "Optional: check **Use this client for an AI-powered agent** if your app is an AI agent acting for users.",
+        "Click **Create**, then copy or download the Client ID and Client secret."
+      ],
+      "confidence": "documented",
+      "sourceIds": [
+        "g-credentials",
+        "g-clients"
+      ],
+      "detail": "Create a Web application client and download the secret now; Google shows it only once."
+    },
+    {
+      "id": "composio-paste",
+      "phase": "Connect to Composio",
+      "title": "Paste the credentials and create the auth config",
+      "owner": "agent+you",
+      "time": "5 min",
+      "body": "Back in the Composio dashboard form, paste the Client ID and Client secret, set your scopes, and create the config. Copy the auth config id, which looks like `ac_1234abcd`.",
+      "actions": [
+        "Paste **Client ID** and **Client Secret**.",
+        "Replace the default scopes with your narrowed list if needed.",
+        "Click **Create Auth Config** and copy the id."
+      ],
+      "agentNote": "An agent can fill the form, but you should paste the secret yourself or from a secrets manager.",
+      "confidence": "documented",
+      "sourceIds": [
+        "composio-custom"
+      ],
+      "detail": "Paste the Client ID and secret into Composio, set scopes, and copy the `ac_` auth config id."
+    },
+    {
+      "id": "add-test-users",
+      "phase": "Test with your own account",
+      "title": "Add test users",
+      "owner": "you",
+      "time": "5 min",
+      "body": "While the app is in Testing with External user type, only listed test users can authorize it, up to 100.",
+      "actions": [
+        "Go to **Google Auth Platform > Audience**.",
+        "Under **Test users**, click **Add users**, enter Google account emails, and click **Save**."
+      ],
+      "confidence": "documented",
+      "sourceIds": [
+        "g-consent",
+        "g-audience"
+      ],
+      "detail": "In Testing with External type, only listed test users (up to 100) can authorize."
+    },
+    {
+      "id": "test-flow",
+      "phase": "Test with your own account",
+      "title": "Connect a test account and run the agent",
+      "owner": "agent+you",
+      "time": "30 min",
+      "body": "Start a Composio session with your auth config and connect a test account. Expect Google's unverified-app warning screen; test users click through it. Authorizations by test users expire 7 days after consent, so re-connect weekly while you test.",
+      "agentNote": "An agent can write the session code and run Gmail tool calls. You sign in with the Google test account and click through the warning.",
+      "confidence": "documented",
+      "sourceIds": [
+        "g-audience",
+        "g-oauth2",
+        "g-restricted",
+        "composio-custom"
+      ],
+      "detail": "Connect a test account via Composio, click through the warning; consent expires after 7 days."
+    },
+    {
+      "id": "search-console",
+      "phase": "Verification",
+      "title": "Verify domain ownership in Search Console",
+      "owner": "you",
+      "time": "15 min to 1 day (DNS)",
+      "body": "Verify every authorized domain in Google Search Console. A DNS TXT record on the domain is a common method.",
+      "actions": [
+        "Open Google Search Console and add a **Domain** property for your domain.",
+        "Add the TXT record it gives you at your DNS provider.",
+        "Click **Verify** once DNS propagates."
+      ],
+      "confidence": "documented",
+      "sourceIds": [
+        "g-verif-reqs",
+        "g-sensitive"
+      ],
+      "detail": "Verify every authorized domain in Search Console, commonly with a DNS TXT record."
+    },
+    {
+      "id": "verify-branding",
+      "phase": "Verification",
+      "title": "Run brand verification and publish branding",
+      "owner": "you",
+      "time": "10 min, then 2-3 business days",
+      "body": "Google checks logo, display name, URLs, and domain ownership. The automated check usually finishes in minutes; Google's FAQ gives 2-3 business days for brand verification. A passing result is valid for 7 days, so publish branding within that window. You cannot change branding while verification is in progress.",
+      "actions": [
+        "Go to **Google Auth Platform > Branding**.",
+        "Click **Verify branding** and fix anything flagged.",
+        "After it passes, click **Publish branding**."
+      ],
+      "confidence": "documented",
+      "sourceIds": [
+        "g-restricted",
+        "g-sensitive",
+        "g-faq"
+      ],
+      "detail": "Google checks logo, name, URLs and domain (2-3 business days). Publish branding within 7 days."
+    },
+    {
+      "id": "justify-scopes",
+      "phase": "Verification",
+      "title": "Write scope justifications",
+      "owner": "agent",
+      "time": "1-2 hours",
+      "body": "For each sensitive and restricted scope, describe the user-facing feature that uses it and why a narrower scope is not enough. Describe the app as a permitted Gmail application type, for example a productivity app that drafts replies or summarizes mail.",
+      "agentNote": "An agent can draft these from your product description and the Workspace policy's list of permitted Gmail app types. You review them for accuracy.",
+      "confidence": "documented",
+      "sourceIds": [
+        "g-restricted",
+        "g-sensitive",
+        "g-workspace-policy"
+      ],
+      "detail": "For each sensitive or restricted scope, state the feature and why a narrower scope won't do."
+    },
+    {
+      "id": "demo-video",
+      "phase": "Verification",
+      "title": "Record the demo video",
+      "owner": "agent+you",
+      "time": "1-3 hours",
+      "body": "Show a user starting the sign-in, the Google consent screen with the exact scopes requested, and then each scope in use in the product. Upload to YouTube Studio with visibility set to **Unlisted**.",
+      "agentNote": "An agent can write the shot list and narration. You record it on a real account and upload it.",
+      "confidence": "documented",
+      "sourceIds": [
+        "g-verif-reqs",
+        "g-restricted",
+        "g-sensitive"
+      ],
+      "detail": "Show sign-in, the consent screen with exact scopes, and each scope in use; upload Unlisted."
+    },
+    {
+      "id": "publish-submit",
+      "phase": "Verification",
+      "title": "Publish and submit for data access verification",
+      "owner": "you",
+      "time": "30 min, then about 6 weeks (waiting)",
+      "body": "Publishing makes the app available to any Google account but does not verify it. Until verification finishes, users see the unverified-app warning and a 100-new-user cap applies for the life of the project. Submit the justifications and video and track status in the Verification Center. Google estimates 10 business days for sensitive scopes and 6 weeks for restricted scopes, not guaranteed.",
+      "actions": [
+        "Go to **Google Auth Platform > Audience** and click **Publish app**.",
+        "Go to **Google Auth Platform > Verification Center** and submit the scope justifications and demo video link.",
+        "Watch the developer contact inbox and reply to Trust & Safety follow-ups."
+      ],
+      "confidence": "documented",
+      "sourceIds": [
+        "g-audience",
+        "g-restricted",
+        "g-faq",
+        "composio-gmail"
+      ],
+      "detail": "Publishing doesn't verify; the 100-new-user cap applies until Google finishes (about 6 weeks)."
+    },
+    {
+      "id": "casa-start",
+      "phase": "Security assessment (CASA)",
+      "title": "Start the assessment when Google contacts you",
+      "owner": "you",
+      "time": "1 day",
+      "body": "The security assessment is the final step of restricted scope review. Google's Trust & Safety team contacts you when it is time, and assigns the app to assurance level AL1 or AL2 based on user count, scopes, and other risk signals. Choose a CASA-authorized lab from the App Defense Alliance list. Google does not charge for the assessment; you agree on the price with the lab.",
+      "actions": [
+        "Wait for Google's email starting the assessment.",
+        "Pick a lab from the App Defense Alliance authorized labs list and agree on scope and price."
+      ],
+      "confidence": "documented",
+      "sourceIds": [
+        "g-security-assessment",
+        "g-faq",
+        "ada-casa"
+      ],
+      "detail": "Google contacts you at the final restricted step; pick a CASA-authorized lab and agree a price."
+    },
+    {
+      "id": "casa-assess",
+      "phase": "Security assessment (CASA)",
+      "title": "Complete the assessment and fix findings",
+      "owner": "agent+you",
+      "time": "Days to weeks (not documented)",
+      "body": "The lab tests your app against the CASA requirements, which are based on OWASP ASVS. Expect to answer a questionnaire, run or allow scans, and fix findings before you pass. When you pass, the lab issues a Letter of Validation and Google completes restricted scope verification.",
+      "agentNote": "An agent can fix code and configuration findings from scan reports and draft questionnaire answers. You own the lab relationship and sign off.",
+      "confidence": "inferred",
+      "sourceIds": [
+        "g-security-assessment",
+        "ada-casa"
+      ],
+      "detail": "The lab tests against CASA (OWASP ASVS); fix findings, then Google completes verification."
+    },
+    {
+      "id": "casa-annual",
+      "phase": "Security assessment (CASA)",
+      "title": "Recertify every year",
+      "owner": "you",
+      "time": "Yearly",
+      "body": "Reverify policy compliance and redo the security assessment at least every 12 months from the Letter of Assessment approval date. It is a full reassessment even if nothing changed. An app that reaches AL2 stays at AL2 in later years. Google emails you when it is time.",
+      "confidence": "documented",
+      "sourceIds": [
+        "g-restricted",
+        "g-faq",
+        "g-security-assessment"
+      ],
+      "detail": "Redo the security assessment at least every 12 months; Google emails you when it is due."
+    }
+  ],
+  "scopes": {
+    "summary": "Any Gmail scope that reads message content is restricted, so a mail-reading agent always triggers restricted scope verification and CASA. `gmail.send` is only sensitive. Request `gmail.modify` alone, or `gmail.readonly` plus `gmail.send`, not both sets.",
+    "items": [
+      {
+        "scope": "https://www.googleapis.com/auth/gmail.modify",
+        "grants": "Read, compose, and send email. Cannot permanently delete, bypassing the trash.",
+        "sensitivity": "restricted",
+        "note": "Covers reading and sending, so you do not also need `gmail.readonly` or `gmail.send`.",
+        "confidence": "documented",
+        "sourceIds": [
+          "g-gmail-scopes"
+        ],
+        "needsReview": true
+      },
+      {
+        "scope": "https://www.googleapis.com/auth/gmail.readonly",
+        "grants": "View email messages and settings.",
+        "sensitivity": "restricted",
+        "confidence": "documented",
+        "sourceIds": [
+          "g-gmail-scopes",
+          "composio-gmail"
+        ],
+        "needsReview": true
+      },
+      {
+        "scope": "https://www.googleapis.com/auth/gmail.send",
+        "grants": "Send email on the user's behalf. Cannot read mail.",
+        "sensitivity": "sensitive",
+        "note": "On its own, this needs sensitive scope verification but not CASA.",
+        "confidence": "documented",
+        "sourceIds": [
+          "g-gmail-scopes"
+        ],
+        "needsReview": true
+      },
+      {
+        "scope": "https://www.googleapis.com/auth/gmail.compose",
+        "grants": "Manage drafts and send emails.",
+        "sensitivity": "restricted",
+        "confidence": "documented",
+        "sourceIds": [
+          "g-gmail-scopes"
+        ],
+        "needsReview": true
+      },
+      {
+        "scope": "https://www.googleapis.com/auth/gmail.metadata",
+        "grants": "View message metadata such as labels and headers, not the body.",
+        "sensitivity": "restricted",
+        "confidence": "documented",
+        "sourceIds": [
+          "g-gmail-scopes"
+        ],
+        "needsReview": true
+      },
+      {
+        "scope": "https://www.googleapis.com/auth/gmail.labels",
+        "grants": "See and edit email labels.",
+        "sensitivity": "basic",
+        "note": "Google lists this as non-sensitive.",
+        "confidence": "documented",
+        "sourceIds": [
+          "g-gmail-scopes"
+        ],
+        "needsReview": false
+      },
+      {
+        "scope": "https://mail.google.com/",
+        "grants": "Read, compose, send, and permanently delete all email.",
+        "sensitivity": "restricted",
+        "note": "Google says to request it only if you need immediate, permanent deletion. Composio's default Gmail auth config requests it; narrow it in your own config.",
+        "confidence": "documented",
+        "sourceIds": [
+          "g-gmail-scopes",
+          "composio-gmail"
+        ],
+        "needsReview": true
+      }
+    ]
+  },
+  "blockers": [
+    {
+      "id": "redirect-uri-mismatch",
+      "title": "redirect_uri_mismatch",
+      "symptom": "Google shows a `redirect_uri_mismatch` error when a user tries to connect.",
+      "fix": "Paste the Composio redirect URI into the Google client exactly, character for character.",
+      "severity": "common",
+      "confidence": "documented",
+      "sourceIds": [
+        "g-web-server",
+        "g-clients",
+        "composio-gmail"
+      ],
+      "fixDetail": "Copy the redirect URI from your Composio auth config into **Authorized redirect URIs** on the Google client exactly. Scheme, case, and trailing slash must match."
+    },
+    {
+      "id": "gmail-api-disabled",
+      "title": "Gmail API not enabled",
+      "symptom": "Tool calls fail with \"Gmail API has not been used in project ...\".",
+      "fix": "Enable the Gmail API in the project that owns the OAuth client.",
+      "severity": "gotcha",
+      "confidence": "documented",
+      "sourceIds": [
+        "composio-gmail"
+      ],
+      "fixDetail": "Enable the Gmail API in **APIs & Services > Library** for the same project that owns the OAuth client."
+    },
+    {
+      "id": "unverified-warning",
+      "title": "\"Google hasn't verified this app\"",
+      "symptom": "Users see a warning screen before the consent screen and have to click through it.",
+      "fix": "Expected while unverified; test users click through. Verification removes it.",
+      "severity": "common",
+      "confidence": "documented",
+      "sourceIds": [
+        "g-unverified",
+        "g-restricted",
+        "g-audience"
+      ],
+      "fixDetail": "Expected in Testing and while unverified. Test users can proceed. For public users it goes away only after verification."
+    },
+    {
+      "id": "seven-day-expiry",
+      "title": "Test connections die after 7 days",
+      "symptom": "About a week after connecting, the Gmail connection stops working and the user has to reconnect.",
+      "fix": "Re-connect test users weekly, or get verified to drop the 7-day limit.",
+      "severity": "gotcha",
+      "confidence": "documented",
+      "sourceIds": [
+        "g-audience",
+        "g-oauth2",
+        "composio-gmail"
+      ],
+      "fixDetail": "Authorizations by test users in an External app in Testing expire 7 days after consent. Re-connect, or move to production. Internal apps avoid this."
+    },
+    {
+      "id": "user-cap",
+      "title": "100-new-user cap exhausted",
+      "symptom": "New users see \"Sign in with Google temporarily disabled\" for your app.",
+      "fix": "Get the app verified; the 100-new-user cap on unverified apps can't be reset.",
+      "severity": "hard-stop",
+      "confidence": "documented",
+      "sourceIds": [
+        "g-faq",
+        "g-unverified",
+        "g-not-needed"
+      ],
+      "fixDetail": "Unverified apps using sensitive or restricted scopes get 100 new users over the life of the project, and the cap cannot be reset. Finish verification before you launch, and do not burn the cap on public signups."
+    },
+    {
+      "id": "lost-secret",
+      "title": "Client secret no longer visible",
+      "symptom": "The console shows only the last four characters of the client secret.",
+      "fix": "Add a new client secret in the console and update Composio.",
+      "severity": "gotcha",
+      "confidence": "documented",
+      "sourceIds": [
+        "g-clients"
+      ],
+      "fixDetail": "Google shows the full secret only at creation. Add a new secret (rotation, up to two per client), update Composio, then disable and delete the old one."
+    },
+    {
+      "id": "brand-domain",
+      "title": "Brand verification fails on homepage or domain",
+      "symptom": "Verify branding flags the homepage, privacy policy URL, or authorized domain.",
+      "fix": "Host homepage and privacy policy on one verified domain, linked from the consent screen.",
+      "severity": "common",
+      "confidence": "documented",
+      "sourceIds": [
+        "g-verif-reqs",
+        "g-sensitive"
+      ],
+      "fixDetail": "Host the homepage and privacy policy on the same domain, link the policy from the homepage, and verify that domain in Search Console."
+    },
+    {
+      "id": "privacy-policy",
+      "title": "Privacy policy does not cover Google user data",
+      "symptom": "Reviewers ask you to update the privacy policy before they continue.",
+      "fix": "Describe your Gmail data access, use, storage, sharing, and Limited Use compliance.",
+      "severity": "common",
+      "confidence": "documented",
+      "sourceIds": [
+        "g-user-data-policy",
+        "g-restricted",
+        "g-faq"
+      ],
+      "fixDetail": "Say what Gmail data you access, how you use, store, and share it, and that your use complies with the Google API Services User Data Policy including Limited Use."
+    },
+    {
+      "id": "overbroad-scopes",
+      "title": "Requesting more scope than you need",
+      "symptom": "Reviewers ask you to justify or drop a scope, often `https://mail.google.com/`.",
+      "fix": "Request `gmail.modify` or `gmail.readonly` + `gmail.send`; drop the rest.",
+      "severity": "common",
+      "confidence": "documented",
+      "sourceIds": [
+        "g-verif-reqs",
+        "g-gmail-scopes"
+      ],
+      "fixDetail": "Use `gmail.modify` unless you truly need permanent deletion, and drop scopes the demo video does not show in use."
+    },
+    {
+      "id": "demo-video",
+      "title": "Demo video rejected",
+      "symptom": "Reviewers ask for a new video.",
+      "fix": "Re-record showing the full consent flow, exact scopes, and each scope in use.",
+      "severity": "common",
+      "confidence": "inferred",
+      "sourceIds": [
+        "g-verif-reqs",
+        "g-restricted"
+      ],
+      "fixDetail": "Show the full consent flow with the exact scopes listed and each scope's feature in use, on the same OAuth client you submitted."
+    },
+    {
+      "id": "branding-locked",
+      "title": "Branding locked or verification result expired",
+      "symptom": "You cannot edit branding, or a passing brand check no longer counts.",
+      "fix": "Wait for verification to finish; publish branding within 7 days of a passing check.",
+      "severity": "gotcha",
+      "confidence": "documented",
+      "sourceIds": [
+        "g-restricted",
+        "g-sensitive"
+      ],
+      "fixDetail": "Branding changes are blocked while verification is in progress, and a passing result is valid for 7 days. Finalize branding first and publish it within the window."
+    },
+    {
+      "id": "ai-training",
+      "title": "Using Gmail data to train models",
+      "symptom": "Your privacy policy or app description says user mail improves your AI.",
+      "fix": "Don't use Gmail data to train AI or ML models.",
+      "severity": "hard-stop",
+      "confidence": "documented",
+      "sourceIds": [
+        "g-workspace-policy"
+      ],
+      "fixDetail": "Google prohibits using Workspace user data to train AI or ML models beyond that user's personalized model. Remove that use or scope it to per-user personalization."
+    },
+    {
+      "id": "casa-delay",
+      "title": "CASA takes longer than planned",
+      "symptom": "Restricted scope approval waits on the security assessment and scan findings.",
+      "fix": "Pick a CASA lab as soon as Google contacts you and fix findings fast.",
+      "severity": "common",
+      "confidence": "inferred",
+      "sourceIds": [
+        "g-security-assessment",
+        "g-faq"
+      ],
+      "fixDetail": "Start lab selection as soon as Google contacts you, fix findings quickly, and budget for annual repeats. Google does not publish a duration."
+    },
+    {
+      "id": "org-internal",
+      "title": "org_internal error",
+      "symptom": "Users outside your organization get an `org_internal` error.",
+      "fix": "Switch the app's Audience to External for a public app.",
+      "severity": "gotcha",
+      "confidence": "documented",
+      "sourceIds": [
+        "g-audience"
+      ],
+      "fixDetail": "The app's user type is Internal. Switch the Audience to External for a public app."
+    },
+    {
+      "id": "client-deleted",
+      "title": "Unused client deleted",
+      "symptom": "Connections fail after months of no traffic, and the client is gone from the console.",
+      "fix": "Use the client at least every six months; recreate it if deleted.",
+      "severity": "gotcha",
+      "confidence": "documented",
+      "sourceIds": [
+        "g-clients"
+      ],
+      "fixDetail": "Google deletes OAuth clients inactive for six months, emailing 30 days ahead. Deleted clients can usually be restored within 30 days."
+    }
+  ],
+  "nextSteps": {
+    "headline": "Paste the client ID and secret into a Composio custom auth config, then pass its id in `auth_configs`.",
+    "summary": "Once the Google client exists, register it in Composio as a Gmail auth config and pass its id when you create sessions. Toolkits you do not list keep using Composio managed auth.",
+    "actions": [
+      "In the Composio dashboard, click **Create**, select the Gmail toolkit, and choose **OAuth2**.",
+      "Copy the redirect URI the dashboard shows and add it under **Authorized redirect URIs** on your Google client.",
+      "Paste the Google **Client ID** and **Client Secret** into Composio.",
+      "Click **Create Auth Config** and copy the id (looks like `ac_1234abcd`).",
+      "Pass it in the session's `auth_configs`, keyed by `gmail`."
+    ],
+    "code": {
+      "language": "python",
+      "value": "from composio import Composio\ncomposio = Composio()\nsession = composio.create(\n    user_id=\"user_123\",\n    auth_configs={\"gmail\": \"ac_your_gmail_config\"},\n)"
+    }
+  },
+  "verification": {
+    "tested": [],
+    "documented": [
+      "`gmail.readonly`, `gmail.modify`, `gmail.compose`, `gmail.metadata`, and `https://mail.google.com/` are restricted; `gmail.send` is sensitive.",
+      "Apps in Testing with External user type allow up to 100 test users, and their authorizations expire 7 days after consent.",
+      "Unverified apps using sensitive or restricted scopes get 100 new users over the project's lifetime; the cap cannot be reset.",
+      "Google estimates 2-3 business days for brand verification, 10 business days for sensitive scopes, and 6 weeks for restricted scopes, and does not guarantee them.",
+      "Restricted scope apps that store or transmit the data on servers must pass a CASA security assessment every 12 months; Google does not charge for it, and you pay the assessor.",
+      "Composio offers managed OAuth for Gmail; its default config requests `https://mail.google.com/`."
+    ]
+  },
+  "sources": [
+    {
+      "id": "g-oauth2",
+      "url": "https://developers.google.com/identity/protocols/oauth2",
+      "title": "Using OAuth 2.0 to Access Google APIs",
+      "type": "official",
+      "publisher": "Google for Developers",
+      "fetchedAt": "2026-12-06"
+    },
+    {
+      "id": "g-web-server",
+      "url": "https://developers.google.com/identity/protocols/oauth2/web-server",
+      "title": "Using OAuth 2.0 for Web Server Applications",
+      "type": "official",
+      "publisher": "Google for Developers",
+      "fetchedAt": "2026-12-06"
+    },
+    {
+      "id": "g-gmail-scopes",
+      "url": "https://developers.google.com/workspace/gmail/api/auth/scopes",
+      "title": "Choose Gmail API scopes",
+      "type": "official",
+      "publisher": "Google for Developers",
+      "fetchedAt": "2026-12-06"
+    },
+    {
+      "id": "g-consent",
+      "url": "https://developers.google.com/workspace/guides/configure-oauth-consent",
+      "title": "Configure OAuth consent",
+      "type": "official",
+      "publisher": "Google for Developers",
+      "fetchedAt": "2026-12-06"
+    },
+    {
+      "id": "g-credentials",
+      "url": "https://developers.google.com/workspace/guides/create-credentials",
+      "title": "Create access credentials",
+      "type": "official",
+      "publisher": "Google for Developers",
+      "fetchedAt": "2026-12-06"
+    },
+    {
+      "id": "g-audience",
+      "url": "https://support.google.com/cloud/answer/15549945",
+      "title": "Manage App Audience",
+      "type": "official",
+      "publisher": "Google Cloud Platform Console Help",
+      "fetchedAt": "2026-12-06"
+    },
+    {
+      "id": "g-clients",
+      "url": "https://support.google.com/cloud/answer/15549257",
+      "title": "Manage OAuth Clients",
+      "type": "official",
+      "publisher": "Google Cloud Platform Console Help",
+      "fetchedAt": "2026-12-06"
+    },
+    {
+      "id": "g-verif-center",
+      "url": "https://support.google.com/cloud/answer/13463073",
+      "title": "OAuth App Verification Help Center",
+      "type": "official",
+      "publisher": "Google Cloud Platform Console Help",
+      "fetchedAt": "2026-12-06"
+    },
+    {
+      "id": "g-verif-reqs",
+      "url": "https://support.google.com/cloud/answer/13464321",
+      "title": "Verification requirements",
+      "type": "official",
+      "publisher": "Google Cloud Platform Console Help",
+      "fetchedAt": "2026-12-06"
+    },
+    {
+      "id": "g-not-needed",
+      "url": "https://support.google.com/cloud/answer/13464323",
+      "title": "When is verification not needed",
+      "type": "official",
+      "publisher": "Google Cloud Platform Console Help",
+      "fetchedAt": "2026-12-06"
+    },
+    {
+      "id": "g-faq",
+      "url": "https://support.google.com/cloud/answer/13463817",
+      "title": "Frequently Asked Questions",
+      "type": "official",
+      "publisher": "Google Cloud Platform Console Help",
+      "fetchedAt": "2026-12-06"
+    },
+    {
+      "id": "g-unverified",
+      "url": "https://support.google.com/cloud/answer/7454865",
+      "title": "Unverified apps",
+      "type": "official",
+      "publisher": "Google Cloud Platform Console Help",
+      "fetchedAt": "2026-12-06"
+    },
+    {
+      "id": "g-security-assessment",
+      "url": "https://support.google.com/cloud/answer/13465431",
+      "title": "Security Assessment",
+      "type": "official",
+      "publisher": "Google Cloud Platform Console Help",
+      "fetchedAt": "2026-12-06"
+    },
+    {
+      "id": "g-restricted",
+      "url": "https://developers.google.com/identity/protocols/oauth2/production-readiness/restricted-scope-verification",
+      "title": "Restricted scope verification",
+      "type": "official",
+      "publisher": "Google for Developers",
+      "fetchedAt": "2026-12-06"
+    },
+    {
+      "id": "g-sensitive",
+      "url": "https://developers.google.com/identity/protocols/oauth2/production-readiness/sensitive-scope-verification",
+      "title": "Sensitive scope verification",
+      "type": "official",
+      "publisher": "Google for Developers",
+      "fetchedAt": "2026-12-06"
+    },
+    {
+      "id": "g-user-data-policy",
+      "url": "https://developers.google.com/terms/api-services-user-data-policy",
+      "title": "Google API Services User Data Policy",
+      "type": "official",
+      "publisher": "Google for Developers",
+      "fetchedAt": "2026-12-06"
+    },
+    {
+      "id": "g-workspace-policy",
+      "url": "https://developers.google.com/workspace/workspace-api-user-data-developer-policy",
+      "title": "Google Workspace user data and developer policy",
+      "type": "official",
+      "publisher": "Google for Developers",
+      "fetchedAt": "2026-12-06"
+    },
+    {
+      "id": "ada-casa",
+      "url": "https://www.appdefensealliance.org/standards/casa",
+      "title": "App Defense Alliance - CASA",
+      "type": "official",
+      "publisher": "App Defense Alliance",
+      "fetchedAt": "2026-12-06"
+    },
+    {
+      "id": "composio-gmail",
+      "url": "https://docs.composio.dev/toolkits/gmail",
+      "title": "Gmail toolkit",
+      "type": "vendor",
+      "publisher": "Composio Docs",
+      "fetchedAt": "2026-12-06"
+    },
+    {
+      "id": "composio-managed",
+      "url": "https://docs.composio.dev/toolkits/managed-auth",
+      "title": "Managed auth",
+      "type": "vendor",
+      "publisher": "Composio Docs",
+      "fetchedAt": "2026-12-06"
+    },
+    {
+      "id": "composio-custom",
+      "url": "https://docs.composio.dev/docs/authentication/custom-app-vs-managed-app",
+      "title": "Custom app vs managed app",
+      "type": "vendor",
+      "publisher": "Composio Docs",
+      "fetchedAt": "2026-12-06"
+    }
+  ],
+  "openQuestions": [
+    "CASA cost: Google says the price is set between you and the assessor, and neither Google nor the App Defense Alliance publishes a range.",
+    "CASA duration: not documented. It is unclear whether Google's 6-week restricted scope estimate includes the assessment.",
+    "Whether AL1 or AL2 applies to your app is decided by Google from user count, scopes, and risk signals; you learn it only when the assessment starts.",
+    "We assume routing Gmail data through Composio's servers counts as storing or transmitting restricted data on servers, which triggers CASA. Google does not address this case directly.",
+    "Google does not say whether checking **Use this client for an AI-powered agent** changes the review.",
+    "Actual review turnaround varies; we have not run a submission ourselves."
+  ],
+  "gates": {
+    "registration": {
+      "status": "open",
+      "note": "Create a Web application OAuth client in Google Cloud yourself; no approval.",
+      "confidence": "documented",
+      "sourceIds": [
+        "g-credentials",
+        "g-clients"
+      ]
+    },
+    "scope": {
+      "status": "review",
+      "note": "Restricted read scopes need verification plus yearly CASA; `gmail.send` needs verification only.",
+      "confidence": "documented",
+      "sourceIds": [
+        "g-gmail-scopes",
+        "g-restricted",
+        "g-sensitive"
+      ]
+    },
+    "distribution": {
+      "status": "review",
+      "note": "Testing caps at 100 test users, 7-day tokens; public use needs verification.",
+      "confidence": "documented",
+      "sourceIds": [
+        "g-audience",
+        "g-unverified",
+        "g-restricted"
+      ]
+    },
+    "listing": {
+      "status": "n/a",
+      "note": "The guide does not require a Google Workspace Marketplace listing.",
+      "confidence": "inferred",
+      "sourceIds": []
+    }
+  },
+  "useCases": [
+    {
+      "id": "send-only",
+      "name": "Send email only",
+      "scopes": [
+        "https://www.googleapis.com/auth/gmail.send"
+      ],
+      "tier": 3,
+      "approvalWait": {
+        "min": 2,
+        "max": 2,
+        "unit": "weeks"
+      },
+      "note": "Sensitive scope: verification, no CASA. About 10 business days per Google.",
+      "common": true,
+      "confidence": "documented",
+      "sourceIds": [
+        "g-gmail-scopes",
+        "g-faq",
+        "g-sensitive"
+      ]
+    },
+    {
+      "id": "read-and-send",
+      "name": "Read and send email",
+      "scopes": [
+        "https://www.googleapis.com/auth/gmail.modify"
+      ],
+      "tier": 3,
+      "approvalWait": {
+        "min": 6,
+        "max": 16,
+        "unit": "weeks"
+      },
+      "note": "Restricted scope: verification plus yearly CASA. Or `gmail.readonly` + `gmail.send`.",
+      "common": true,
+      "confidence": "documented",
+      "sourceIds": [
+        "g-gmail-scopes",
+        "g-restricted",
+        "g-faq",
+        "g-security-assessment"
+      ]
+    },
+    {
+      "id": "internal-workspace",
+      "name": "Internal Workspace users only",
+      "scopes": [
+        "https://www.googleapis.com/auth/gmail.modify"
+      ],
+      "tier": 1,
+      "approvalWait": {
+        "min": 0,
+        "max": 0,
+        "unit": "days"
+      },
+      "note": "Internal user type skips the unverified-app screen and the 100-user cap.",
+      "common": false,
+      "confidence": "documented",
+      "sourceIds": [
+        "g-not-needed",
+        "g-audience"
+      ]
+    }
+  ],
+  "lastVerified": "2026-12-06",
+  "origin": "library"
+}

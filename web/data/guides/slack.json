@@ -1,0 +1,891 @@
+{
+  "schemaVersion": 2,
+  "slug": "slack",
+  "name": "Slack",
+  "website": "https://slack.com",
+  "developerPortal": "https://api.slack.com/apps",
+  "logo": {
+    "simpleIcons": null,
+    "color": "#4A154B"
+  },
+  "category": "Communication",
+  "verdict": "Works in your own workspace in minutes. Other workspaces can install it unlisted, but Marketplace review takes up to ~12 weeks.",
+  "keyPoints": [
+    "Installs in your own workspace right away. Letting other workspaces install it is a self-serve checklist.",
+    "Unlisted apps show an \"unreviewed app\" banner, and workspace admins can block them.",
+    "Since May 29, 2025, new installs of unlisted apps get 1 request/min on `conversations.history` and `.replies`.",
+    "A Marketplace listing lifts that limit, but needs 10+ active workspaces and up to ~12 weeks of review."
+  ],
+  "overview": "You create a Slack app at api.slack.com/apps and can install it in your own workspace right away, with no review. To let other workspaces install it you turn on public distribution, which is a self-serve checklist rather than a review. Unlisted apps still work, but they show an unreviewed-app banner, can be blocked by workspace admin settings, and since May 29, 2025 get much lower rate limits on `conversations.history` and `conversations.replies`. Removing those limits means a Slack Marketplace listing, which needs 10 active workspaces and a review that Slack says can take up to 10 business days plus up to 10 weeks.",
+  "composio": {
+    "toolkitSlug": "slack",
+    "managedAuth": "available",
+    "note": {
+      "text": "Composio-managed OAuth is available, and Composio runs two managed Slack apps: Standard, which Slack has approved and which gets higher rate limits but not the four message triggers, and Legacy, which is not approved, gets lower rate limits and receives every trigger. Bring your own app if you want your own name on the consent screen, need scopes the managed app does not request, or want rate limits that are not shared with other Composio customers. If you only connect your own company's workspace, your own app may count as an internal customer-built app, which Slack exempts from the 2025 non-Marketplace rate limits.",
+      "confidence": "documented",
+      "sourceIds": [
+        "composio-slack",
+        "composio-managed-auth",
+        "composio-custom-app",
+        "slack-rate-limit-change"
+      ]
+    },
+    "docsUrl": "https://docs.composio.dev/toolkits/slack"
+  },
+  "tier": {
+    "level": 2,
+    "reason": {
+      "text": "No review for your workspace or public distribution; unlisted apps get admin blocks and 1 req/min history.",
+      "confidence": "documented",
+      "sourceIds": [
+        "slack-distribution",
+        "slack-marketplace-review",
+        "slack-rate-limit-change",
+        "slack-help-add-apps"
+      ]
+    }
+  },
+  "time": {
+    "activeEffort": {
+      "min": 20,
+      "max": 60,
+      "unit": "minutes",
+      "confidence": "inferred",
+      "sourceIds": [
+        "slack-quickstart-settings",
+        "composio-slack"
+      ],
+      "note": "Creating the app, adding the redirect URL and user token scopes, copying credentials into a Composio auth config, and connecting your own account. Based on the number of settings pages in Slack's and Composio's setup instructions, not a timed run. Marketplace preparation (landing page, privacy policy, demo video) is extra and can take days."
+    },
+    "approvalWait": {
+      "min": 0,
+      "max": 12,
+      "unit": "weeks",
+      "confidence": "documented",
+      "sourceIds": [
+        "slack-marketplace-review",
+        "slack-distribution"
+      ],
+      "note": "Zero if you stay in your own workspace or distribute unlisted: activating public distribution has no review. The upper bound is a Marketplace listing: Slack says the preliminary review takes up to 10 business days and the functional review up to 10 weeks for new submissions, and you cannot submit until the app is on 10 or more active workspaces."
+    },
+    "canTestBeforeApproval": {
+      "text": "Yes. A new Slack app can be installed in the workspace it was created in straight away, and an unlisted distributed app can be installed in other workspaces without any review.",
+      "confidence": "documented",
+      "sourceIds": [
+        "slack-distribution",
+        "slack-quickstart-settings"
+      ]
+    }
+  },
+  "agentVsYou": {
+    "agentCan": [
+      {
+        "text": "Work out which user token scopes your agent's Slack actions need and produce the list to paste into the Slack app settings.",
+        "confidence": "inferred",
+        "sourceIds": []
+      },
+      {
+        "text": "Draft the Marketplace landing page, privacy policy, support page and per-scope justifications against Slack's published guidelines.",
+        "confidence": "inferred",
+        "sourceIds": [
+          "slack-marketplace-guidelines"
+        ]
+      },
+      {
+        "text": "Create the Composio auth config and write the session code once it is logged in to the Composio dashboard and has the Client ID and secret.",
+        "confidence": "inferred",
+        "sourceIds": [
+          "composio-custom-app"
+        ]
+      }
+    ],
+    "youMust": [
+      {
+        "text": "Sign in to Slack and create the app; the app is tied to a workspace you belong to.",
+        "confidence": "documented",
+        "sourceIds": [
+          "slack-quickstart-settings",
+          "slack-distribution"
+        ]
+      },
+      {
+        "text": "Approve the install in your workspace, or get a workspace owner or admin to approve it if app approval is turned on.",
+        "confidence": "documented",
+        "sourceIds": [
+          "slack-help-app-approval",
+          "composio-slack"
+        ]
+      },
+      {
+        "text": "Activate public distribution and, if you go for a Marketplace listing, submit it, record the demo video and keep a support inbox that answers within 2 business days.",
+        "confidence": "documented",
+        "sourceIds": [
+          "slack-distribution",
+          "slack-marketplace-guidelines",
+          "slack-marketplace-review"
+        ]
+      }
+    ]
+  },
+  "requirements": [
+    {
+      "id": "workspace",
+      "title": "A Slack workspace you can install apps in",
+      "detail": "Every Slack app is created inside a workspace. If the workspace has app approval turned on, an owner, admin or app manager has to approve your app before you can install it.",
+      "when": "always",
+      "confidence": "documented",
+      "sourceIds": [
+        "slack-distribution",
+        "slack-help-app-approval"
+      ]
+    },
+    {
+      "id": "https-redirect",
+      "title": "HTTPS redirect URL that matches the app settings",
+      "detail": "The `redirect_uri` must use HTTPS, must match or be a subdirectory of a Redirect URL saved under OAuth & Permissions, and cannot contain `#`.",
+      "when": "always",
+      "confidence": "documented",
+      "sourceIds": [
+        "slack-oauth"
+      ]
+    },
+    {
+      "id": "oauth-and-ssl",
+      "title": "OAuth flow and SSL on every URL Slack calls",
+      "detail": "Installing in other workspaces requires an OAuth 2.0 flow (Composio runs it for you). Distributed apps must also serve OAuth redirect URLs, interactivity request URLs, options load URLs and Events API request URLs over SSL.",
+      "when": "before-other-users",
+      "confidence": "documented",
+      "sourceIds": [
+        "slack-distribution"
+      ]
+    },
+    {
+      "id": "distribution-checklist",
+      "title": "Public distribution checklist",
+      "detail": "Under Manage Distribution > Share Your App with Other Workspaces, every checklist item must be complete before Activate Public Distribution is enabled. Slack's docs do not list the items; in the dashboard they include confirming you have removed hard-coded information such as tokens.",
+      "when": "before-other-users",
+      "confidence": "inferred",
+      "sourceIds": [
+        "slack-distribution"
+      ]
+    },
+    {
+      "id": "marketplace-installs",
+      "title": "10 active workspaces before Marketplace submission",
+      "detail": "Slack blocks Marketplace submission until the app is installed and tested on 10 or more workspaces used in the past 28 days. The guidelines also call apps with fewer than 20 monthly active users unsuitable.",
+      "when": "publishing",
+      "confidence": "documented",
+      "sourceIds": [
+        "slack-marketplace-review",
+        "slack-marketplace-guidelines"
+      ]
+    },
+    {
+      "id": "marketplace-pages",
+      "title": "Public landing page, privacy policy and support page",
+      "detail": "The landing page must be a real web page for the app, not behind a login. The privacy policy must say what data you collect, how it is used, how long it is kept, how users request deletion, and how to contact you. Support requests should get a reply within 2 business days.",
+      "when": "publishing",
+      "confidence": "documented",
+      "sourceIds": [
+        "slack-marketplace-guidelines"
+      ]
+    },
+    {
+      "id": "marketplace-ai",
+      "title": "AI disclosures and no LLM training on Slack data",
+      "detail": "Apps that use Slack data to train large language models are unsuitable for the Marketplace. AI apps must disclose their LLM use, data retention, tenancy and residency in the Security & Compliance section of the submission.",
+      "when": "publishing",
+      "confidence": "documented",
+      "sourceIds": [
+        "slack-marketplace-guidelines"
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "choose-token-model",
+      "phase": "Before you start",
+      "title": "Decide user token vs bot, and internal vs distributed",
+      "owner": "agent",
+      "time": "5 min",
+      "body": "Composio's Slack toolkit acts as the connecting user, so it needs user token scopes; some of its defaults, such as `search:read`, exist only as user scopes. If you want a bot that posts as itself, use Composio's Slackbot toolkit instead. Also decide whether the app will only ever run in your own workspace (internal) or be installed by other companies (distributed), because rate limits and Marketplace rules differ.",
+      "agentNote": "An agent can map the Slack actions you plan to call to the scopes they need and tell you whether you need user or bot scopes.",
+      "confidence": "documented",
+      "sourceIds": [
+        "composio-slack",
+        "slack-tokens",
+        "slack-rate-limit-change"
+      ],
+      "detail": "Composio's Slack toolkit needs user token scopes. Also decide internal vs distributed, since limits differ."
+    },
+    {
+      "id": "create-app",
+      "phase": "Register the app",
+      "title": "Create the Slack app",
+      "owner": "you",
+      "time": "5 min",
+      "body": "Sign in at api.slack.com/apps and create a new app in the workspace you will develop in.",
+      "actions": [
+        "Open https://api.slack.com/apps and click **Create New App**",
+        "Choose **From scratch**",
+        "Enter an **App Name**, pick your development workspace, and click **Create App**"
+      ],
+      "confidence": "documented",
+      "sourceIds": [
+        "composio-slack",
+        "slack-quickstart-settings"
+      ],
+      "detail": "Create a new app From scratch at api.slack.com/apps in your development workspace."
+    },
+    {
+      "id": "redirect-url",
+      "phase": "Configure",
+      "title": "Add the Composio redirect URL",
+      "owner": "agent+you",
+      "time": "3 min",
+      "body": "Slack only redirects to URLs saved in the app settings. Copy the redirect URI from your Composio auth config (see the Connect to Composio steps) and save it here. It must match the auth config exactly and use HTTPS.",
+      "actions": [
+        "Open **OAuth & Permissions** in the left sidebar",
+        "Under **Redirect URLs**, click **Add New Redirect URL**",
+        "Paste the redirect URI shown in your Composio auth config, click **Add**, then **Save URLs**"
+      ],
+      "values": [
+        {
+          "label": "Redirect URL",
+          "value": "Copy it from the Composio dashboard when you create the Slack auth config. Composio's Slack docs currently show `https://backend.composio.dev/api/v1/auth-apps/add`, but use the value your dashboard shows."
+        }
+      ],
+      "agentNote": "An agent logged in to both dashboards can copy the value across; otherwise it can check that the two strings match character for character.",
+      "confidence": "documented",
+      "sourceIds": [
+        "composio-slack",
+        "slack-oauth"
+      ],
+      "detail": "Save the redirect URI from your Composio auth config under Redirect URLs. It must match exactly and use HTTPS."
+    },
+    {
+      "id": "user-scopes",
+      "phase": "Configure",
+      "title": "Add user token scopes",
+      "owner": "agent+you",
+      "time": "5 min",
+      "body": "On the same page, add every scope your Composio auth config will request under **User Token Scopes**. If the auth config asks for a scope the Slack app does not list, users get scope errors when they connect. Request only what your actions need: workspace admins look at the scope list when deciding whether to approve, and the Marketplace rejects unnecessary user token scopes.",
+      "actions": [
+        "Scroll to **Scopes** > **User Token Scopes**",
+        "Click **Add an OAuth Scope** for each scope your auth config requests"
+      ],
+      "values": [
+        {
+          "label": "Typical user scopes for an agent",
+          "value": "channels:history channels:read groups:history im:history chat:write users:read users:read.email search:read files:read"
+        }
+      ],
+      "agentNote": "An agent can trim this list to the actions you actually call and keep it in sync with the auth config's scope field.",
+      "confidence": "documented",
+      "sourceIds": [
+        "composio-slack",
+        "slack-marketplace-guidelines",
+        "slack-distribution"
+      ],
+      "detail": "Add every scope the auth config requests under User Token Scopes, and no more than your actions need."
+    },
+    {
+      "id": "copy-credentials",
+      "phase": "Configure",
+      "title": "Copy the Client ID and Client Secret",
+      "owner": "you",
+      "time": "2 min",
+      "body": "The credentials are on the Basic Information page. Treat the secret like a password: do not commit it or paste it into chat. Copy the Verification Token too if you plan to use Composio's Slack triggers.",
+      "actions": [
+        "Open **Basic Information** and scroll to **App Credentials**",
+        "Copy **Client ID** and **Client Secret** (and **Verification Token** if you use triggers)"
+      ],
+      "confidence": "documented",
+      "sourceIds": [
+        "composio-slack",
+        "slack-marketplace-guidelines"
+      ],
+      "detail": "Copy the Client ID and Client Secret from Basic Information. Keep the secret out of commits and chat."
+    },
+    {
+      "id": "composio-auth-config",
+      "phase": "Connect to Composio",
+      "title": "Create a Slack auth config with your own credentials",
+      "owner": "agent+you",
+      "time": "5 min",
+      "body": "In the Composio dashboard, create an auth config for the Slack toolkit using OAuth2 and your own credentials. The dashboard shows the redirect URI to add in Slack (previous step). Paste the Client ID and Client Secret, keep the scope list in line with the Slack app, then click **Create Auth Config** and copy the id, which looks like `ac_1234abcd`.",
+      "actions": [
+        "Composio dashboard > **Auth Configs** > **Create**",
+        "Select the **Slack** toolkit and choose **OAuth2** with your own credentials",
+        "Copy the redirect URI shown and add it in Slack (see Configure)",
+        "Paste **Client ID** and **Client Secret**, then click **Create Auth Config**",
+        "Copy the auth config id (`ac_...`)"
+      ],
+      "agentNote": "An agent signed in to Composio can fill this form; you still supply the secret.",
+      "confidence": "documented",
+      "sourceIds": [
+        "composio-custom-app",
+        "composio-slack"
+      ],
+      "detail": "Create a Slack OAuth2 auth config in Composio with your credentials, then copy its `ac_...` id."
+    },
+    {
+      "id": "connect-own-workspace",
+      "phase": "Connect to Composio",
+      "title": "Connect your own account and approve the install",
+      "owner": "you",
+      "time": "5 min",
+      "body": "Run a connection through Composio and approve it in Slack. For an app that is not in the Marketplace, Slack may require you to be a workspace owner to install directly; members otherwise have to request approval. If the workspace has app approval turned on, an admin has to approve first.",
+      "confidence": "documented",
+      "sourceIds": [
+        "composio-slack",
+        "slack-help-app-approval"
+      ],
+      "detail": "Run a connection through Composio and approve the install. Workspace admin approval may be needed first."
+    },
+    {
+      "id": "activate-distribution",
+      "phase": "Go public",
+      "title": "Activate public distribution",
+      "owner": "you",
+      "time": "10 min",
+      "body": "Needed only if workspaces other than yours will connect. There is no review at this step. Once active you get an Add to Slack button and a shareable install URL. Slack says unlisted distribution is for pilots and testing, and its 2025 terms say the Marketplace is the place for commercially distributed apps.",
+      "actions": [
+        "Open your app at https://api.slack.com/apps",
+        "Go to **Manage Distribution** > **Share Your App with Other Workspaces**",
+        "Complete every item in the checklist (for example, confirm you have removed hard-coded tokens)",
+        "Click **Activate Public Distribution**"
+      ],
+      "confidence": "documented",
+      "sourceIds": [
+        "slack-distribution",
+        "slack-rate-limit-change"
+      ],
+      "detail": "Complete the checklist and click Activate Public Distribution. No review, but meant for pilots and testing."
+    },
+    {
+      "id": "customer-admin-approval",
+      "phase": "Go public",
+      "title": "Tell customer admins what to approve",
+      "owner": "agent+you",
+      "time": "Varies per customer",
+      "body": "Unlisted apps show a banner saying Slack has not reviewed them. Workspaces with app approval turned on route installs to owners or app managers, and some block non-Marketplace apps entirely through a Require apps from Slack Marketplace setting in App Management Settings. Give customer admins your app name, scope list and a short reason for each scope.",
+      "agentNote": "An agent can write the admin-facing explanation of each scope and the install instructions.",
+      "confidence": "documented",
+      "sourceIds": [
+        "slack-help-add-apps",
+        "slack-help-app-approval",
+        "composio-slack"
+      ],
+      "detail": "Give customer admins your app name, scopes and a reason for each. Some workspaces block unlisted apps."
+    },
+    {
+      "id": "marketplace-prep",
+      "phase": "Go public",
+      "title": "Prepare a Marketplace submission (optional)",
+      "owner": "agent+you",
+      "time": "1–5 days",
+      "body": "Only needed if you want the listing, the reviewed-app status and the normal rate limits for new installs. You need a public landing page, a privacy policy, a support page, a reason for every scope, AI disclosures if the app uses an LLM, and a 30–90 second demo video on a public YouTube link. Expect pushback on user token `*:history`, `files:read` and `search:read` scopes, which the guidelines say are unlikely to be approved without a clear use case.",
+      "agentNote": "An agent can draft the landing page, privacy policy, support page, scope justifications and video script. You record the video and own the support inbox.",
+      "confidence": "documented",
+      "sourceIds": [
+        "slack-marketplace-guidelines",
+        "slack-marketplace-review"
+      ],
+      "detail": "Optional. Prepare landing page, privacy policy, support page, scope reasons and demo video. Expect scope pushback."
+    },
+    {
+      "id": "marketplace-submit",
+      "phase": "Go public",
+      "title": "Submit for Marketplace review",
+      "owner": "you",
+      "time": "Up to 10 business days + up to 10 weeks (waiting)",
+      "body": "Submission is blocked until the app is on 10 or more active workspaces. Slack runs automated checks, then a preliminary review (up to 10 business days), then a functional review (up to 10 weeks for new apps). Resubmitting during the preliminary stage puts you back in the queue. Slack says it cannot speed reviews up for launch dates.",
+      "actions": [
+        "Open **Manage Distribution** > **Submit to the Slack Marketplace**",
+        "Work through the submission checklist and fix anything the automated checks flag",
+        "Submit, then answer reviewer feedback in the submission flow and by email"
+      ],
+      "confidence": "documented",
+      "sourceIds": [
+        "slack-marketplace-review"
+      ],
+      "detail": "Needs 10+ active workspaces. Preliminary review takes up to 10 business days, functional up to 10 weeks."
+    }
+  ],
+  "scopes": {
+    "summary": "Composio's Slack toolkit uses user token scopes because it acts as the connecting user. Slack has no formal sensitivity classes, but the Marketplace guidelines treat user token history, files and search scopes as broad access that needs a clear use case.",
+    "items": [
+      {
+        "scope": "channels:history",
+        "grants": "Read messages in public channels the user can see.",
+        "sensitivity": "n/a",
+        "note": "Subject to the 2025 non-Marketplace limits on `conversations.history` and `conversations.replies`. Marketplace reviewers are unlikely to approve user token `*:history` scopes without a clear use case.",
+        "confidence": "documented",
+        "sourceIds": [
+          "slack-scope-ref",
+          "slack-tokens",
+          "slack-marketplace-guidelines"
+        ],
+        "needsReview": true
+      },
+      {
+        "scope": "channels:read",
+        "grants": "See basic information about public channels (names, topics, members).",
+        "sensitivity": "n/a",
+        "confidence": "documented",
+        "sourceIds": [
+          "slack-scope-ref"
+        ],
+        "needsReview": false
+      },
+      {
+        "scope": "groups:history",
+        "grants": "Read messages in private channels the user is in.",
+        "sensitivity": "n/a",
+        "note": "Composio says its default config covers groups and DMs; check the exact default list in your auth config.",
+        "confidence": "documented",
+        "sourceIds": [
+          "slack-scope-ref",
+          "composio-slack"
+        ],
+        "needsReview": true
+      },
+      {
+        "scope": "im:history",
+        "grants": "Read the user's direct messages.",
+        "sensitivity": "n/a",
+        "confidence": "documented",
+        "sourceIds": [
+          "slack-scope-ref",
+          "composio-slack"
+        ],
+        "needsReview": true
+      },
+      {
+        "scope": "chat:write",
+        "grants": "Send messages. With a user token, messages are posted as the user.",
+        "sensitivity": "n/a",
+        "confidence": "documented",
+        "sourceIds": [
+          "slack-scope-ref",
+          "composio-slack"
+        ],
+        "needsReview": false
+      },
+      {
+        "scope": "users:read",
+        "grants": "See people in the workspace and their profiles.",
+        "sensitivity": "n/a",
+        "confidence": "documented",
+        "sourceIds": [
+          "slack-scope-ref",
+          "composio-slack"
+        ],
+        "needsReview": false
+      },
+      {
+        "scope": "users:read.email",
+        "grants": "See workspace members' email addresses and look users up by email.",
+        "sensitivity": "n/a",
+        "confidence": "documented",
+        "sourceIds": [
+          "slack-scope-ref",
+          "composio-slack"
+        ],
+        "needsReview": false
+      },
+      {
+        "scope": "search:read",
+        "grants": "Search the workspace's messages and files as the user.",
+        "sensitivity": "n/a",
+        "note": "User token only. Listed among the scopes the Marketplace guidelines call unsuitable without a clear use case.",
+        "confidence": "documented",
+        "sourceIds": [
+          "slack-scope-ref",
+          "composio-slack",
+          "slack-marketplace-guidelines"
+        ],
+        "needsReview": true
+      },
+      {
+        "scope": "files:read",
+        "grants": "View files shared in channels and conversations the user can access.",
+        "sensitivity": "n/a",
+        "confidence": "documented",
+        "sourceIds": [
+          "slack-scope-ref",
+          "slack-marketplace-guidelines"
+        ],
+        "needsReview": true
+      }
+    ]
+  },
+  "blockers": [
+    {
+      "id": "bad-redirect-uri",
+      "title": "Redirect URL mismatch",
+      "symptom": "The install fails with `bad_redirect_uri`.",
+      "fix": "Match the saved Redirect URL to the Composio redirect URI exactly, over HTTPS.",
+      "severity": "common",
+      "confidence": "documented",
+      "sourceIds": [
+        "slack-oauth",
+        "composio-slack"
+      ],
+      "fixDetail": "Make the Redirect URL saved under OAuth & Permissions match the redirect URI in your Composio auth config exactly, over HTTPS and without `#`. With several Redirect URLs saved, the same `redirect_uri` must be sent in both the authorize and token steps."
+    },
+    {
+      "id": "missing-scopes",
+      "title": "Scope errors when users connect",
+      "symptom": "Users see scope errors because the auth config requests scopes the Slack app does not list.",
+      "fix": "Add every auth config scope under User Token Scopes, save, and reinstall.",
+      "severity": "common",
+      "confidence": "documented",
+      "sourceIds": [
+        "composio-slack",
+        "slack-quickstart-settings"
+      ],
+      "fixDetail": "Add every scope from the auth config under User Token Scopes in the Slack app, save, and reinstall."
+    },
+    {
+      "id": "marketplace-only-workspace",
+      "title": "Workspace only allows Marketplace apps",
+      "symptom": "Users see a warning that the app is not listed in the Slack Marketplace, and the install is blocked.",
+      "fix": "Ask the owner to allow non-Marketplace apps, or use Composio's Standard managed app.",
+      "severity": "hard-stop",
+      "confidence": "documented",
+      "sourceIds": [
+        "composio-slack",
+        "slack-help-add-apps"
+      ],
+      "fixDetail": "Ask the workspace owner to turn off Require apps from Slack Marketplace (Settings > Apps & Workflows > App Management Settings), switch to Composio's Standard managed app if you do not need message triggers, or get your own app listed."
+    },
+    {
+      "id": "admin-approval",
+      "title": "Install needs admin approval",
+      "symptom": "Slack asks the user to request approval instead of installing, because Require approved apps is on, or the user is not an owner and the app is not in the Marketplace.",
+      "fix": "Have an owner, admin or app manager approve the app, or have an owner install it.",
+      "severity": "common",
+      "confidence": "documented",
+      "sourceIds": [
+        "composio-slack",
+        "slack-help-app-approval"
+      ],
+      "fixDetail": "Have a workspace owner, admin or app manager approve or pre-approve the app, or have an owner install it."
+    },
+    {
+      "id": "history-rate-limit",
+      "title": "History capped at 1 request per minute",
+      "symptom": "`conversations.history` and `conversations.replies` return HTTP 429 often and at most 15 messages per page on new installs of a distributed app.",
+      "fix": "Get Marketplace approval, stay internal to your workspace, or page with cursors and cache.",
+      "severity": "hard-stop",
+      "confidence": "documented",
+      "sourceIds": [
+        "slack-rate-limit-change",
+        "slack-rate-limit-clarity",
+        "composio-slack"
+      ],
+      "fixDetail": "Since May 29, 2025 these methods are Tier 1 (1 request per minute, 15 objects per page) for commercially distributed apps not approved for the Marketplace. Internal customer-built apps keep 50+ requests per minute and 1,000 objects. Get Marketplace approval, keep the app internal to your own workspace, or page with cursors and cache."
+    },
+    {
+      "id": "marketplace-scope-rejection",
+      "title": "Marketplace review returns broad user scopes",
+      "symptom": "Reviewers send the submission back over user token `*:history`, `files:read` or `search:read` scopes, or user token scopes that are not needed.",
+      "fix": "Cut scopes to what features use, prefer bot scopes, and justify each remaining scope.",
+      "severity": "common",
+      "confidence": "documented",
+      "sourceIds": [
+        "slack-marketplace-guidelines",
+        "slack-rate-limit-change"
+      ],
+      "fixDetail": "Cut scopes to what existing features use, move to bot scopes where the action does not need to act as the user, and explain each remaining scope. Slack points to its Real-time Search API for search-style AI use cases."
+    },
+    {
+      "id": "marketplace-install-threshold",
+      "title": "Cannot submit to the Marketplace yet",
+      "symptom": "Submission is blocked because the app is on fewer than 10 active workspaces.",
+      "fix": "Run an unlisted pilot until 10 workspaces have used the app in 28 days.",
+      "severity": "gotcha",
+      "confidence": "documented",
+      "sourceIds": [
+        "slack-marketplace-review"
+      ],
+      "fixDetail": "Run an unlisted pilot until 10 workspaces have used the app in the past 28 days, then submit."
+    }
+  ],
+  "nextSteps": {
+    "headline": "Paste the client ID and secret into a Composio custom auth config, then pass its id in `auth_configs`.",
+    "summary": "Once the Slack app has your redirect URI, user scopes and credentials, point a Composio session at your own auth config.",
+    "actions": [
+      "In the Composio dashboard, create an auth config for the **Slack** toolkit and choose **OAuth2** with your own credentials",
+      "Copy the redirect URI the dashboard shows and add it under **OAuth & Permissions** > **Redirect URLs** in Slack",
+      "Paste the Slack **Client ID** and **Client Secret**, then click **Create Auth Config**",
+      "Copy the auth config id (looks like `ac_1234abcd`)",
+      "Pass it in `auth_configs` keyed by `slack` when you create a session; toolkits you leave out keep using Composio-managed auth"
+    ],
+    "code": {
+      "language": "python",
+      "value": "from composio import Composio\n\ncomposio = Composio()\nsession = composio.create(\n    user_id=\"user_123\",\n    auth_configs={\"slack\": \"ac_your_slack_config\"},\n)"
+    }
+  },
+  "verification": {
+    "tested": [],
+    "documented": [
+      "A new Slack app installs in its own workspace without review; activating public distribution is a self-serve checklist.",
+      "Since May 29, 2025, new installs of commercially distributed apps not approved for the Marketplace get 1 request per minute and 15 objects per page on `conversations.history` and `conversations.replies`; internal customer-built apps keep 50+ per minute and 1,000 objects.",
+      "Marketplace submission needs 10+ active workspaces; Slack says the preliminary review takes up to 10 business days and the functional review up to 10 weeks.",
+      "Redirect URIs must use HTTPS and match a Redirect URL saved under OAuth & Permissions.",
+      "Composio-managed Slack auth is available through two apps: Standard (Slack-approved, higher limits, no message triggers) and Legacy (not approved, lower limits, all triggers)."
+    ]
+  },
+  "sources": [
+    {
+      "id": "composio-slack",
+      "url": "https://docs.composio.dev/toolkits/slack",
+      "title": "Slack toolkit",
+      "type": "vendor",
+      "publisher": "Composio Docs",
+      "fetchedAt": "2026-12-06"
+    },
+    {
+      "id": "composio-managed-auth",
+      "url": "https://docs.composio.dev/toolkits/managed-auth",
+      "title": "Managed auth",
+      "type": "vendor",
+      "publisher": "Composio Docs",
+      "fetchedAt": "2026-12-06"
+    },
+    {
+      "id": "composio-custom-app",
+      "url": "https://docs.composio.dev/docs/authentication/custom-app-vs-managed-app",
+      "title": "Custom app vs managed app",
+      "type": "vendor",
+      "publisher": "Composio Docs",
+      "fetchedAt": "2026-12-06"
+    },
+    {
+      "id": "slack-distribution",
+      "url": "https://docs.slack.dev/app-management/distribution",
+      "title": "App lifecycle & distribution",
+      "type": "official",
+      "publisher": "Slack Developer Docs",
+      "fetchedAt": "2026-12-06"
+    },
+    {
+      "id": "slack-quickstart-settings",
+      "url": "https://docs.slack.dev/app-management/quickstart-app-settings/",
+      "title": "Creating an app from app settings",
+      "type": "official",
+      "publisher": "Slack Developer Docs",
+      "fetchedAt": "2026-12-06"
+    },
+    {
+      "id": "slack-oauth",
+      "url": "https://docs.slack.dev/authentication/installing-with-oauth",
+      "title": "Installing with OAuth",
+      "type": "official",
+      "publisher": "Slack Developer Docs",
+      "fetchedAt": "2026-12-06"
+    },
+    {
+      "id": "slack-tokens",
+      "url": "https://docs.slack.dev/authentication/tokens",
+      "title": "Tokens",
+      "type": "official",
+      "publisher": "Slack Developer Docs",
+      "fetchedAt": "2026-12-06"
+    },
+    {
+      "id": "slack-scope-ref",
+      "url": "https://docs.slack.dev/reference/scopes",
+      "title": "Scopes",
+      "type": "official",
+      "publisher": "Slack Developer Docs",
+      "fetchedAt": "2026-12-06"
+    },
+    {
+      "id": "slack-marketplace-review",
+      "url": "https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide",
+      "title": "Slack Marketplace review guide",
+      "type": "official",
+      "publisher": "Slack Developer Docs",
+      "fetchedAt": "2026-12-06"
+    },
+    {
+      "id": "slack-marketplace-guidelines",
+      "url": "https://docs.slack.dev/slack-marketplace/slack-marketplace-app-guidelines-and-requirements",
+      "title": "Slack Marketplace app guidelines and requirements",
+      "type": "official",
+      "publisher": "Slack Developer Docs",
+      "fetchedAt": "2026-12-06"
+    },
+    {
+      "id": "slack-rate-limit-change",
+      "url": "https://docs.slack.dev/changelog/2025/05/29/rate-limit-changes-for-non-marketplace-apps",
+      "title": "Rate limit changes for non-Marketplace apps",
+      "type": "official",
+      "publisher": "Slack Developer Docs",
+      "fetchedAt": "2026-12-06"
+    },
+    {
+      "id": "slack-rate-limit-clarity",
+      "url": "https://docs.slack.dev/changelog/2025/06/03/rate-limits-clarity",
+      "title": "Rate limits clarity",
+      "type": "official",
+      "publisher": "Slack Developer Docs",
+      "fetchedAt": "2026-12-06"
+    },
+    {
+      "id": "slack-help-add-apps",
+      "url": "https://slack.com/help/articles/202035138",
+      "title": "Add apps to your Slack workspace",
+      "type": "official",
+      "publisher": "Slack Help Center",
+      "fetchedAt": "2026-12-06"
+    },
+    {
+      "id": "slack-help-app-approval",
+      "url": "https://slack.com/help/articles/222386767-Manage-app-approval-for-your-workspace",
+      "title": "Manage app approval for your workspace",
+      "type": "official",
+      "publisher": "Slack Help Center",
+      "fetchedAt": "2026-12-06"
+    }
+  ],
+  "openQuestions": [
+    "Slack's changelog now says the 2025 rate limits will not apply to existing installs of unlisted apps, but secondary sources quote an earlier version naming March 3, 2026 as the date for existing installs. We could not confirm which applies today.",
+    "Whether your own Slack app connected through Composio counts as an \"internal customer-built app\" (exempt from the limits) when only your own workspace connects. Slack does not define the term precisely.",
+    "Slack's docs do not list the Manage Distribution checklist items; the 'remove hard-coded information' item comes from the dashboard as described by third-party guides, not from Slack's docs.",
+    "We could not find the exact current wording of the unlisted-app warning in Slack's docs; Slack's help center describes it as a banner saying Slack has not reviewed the app.",
+    "The exact default scope list of Composio's Slack auth config; check it in the dashboard before copying scopes into Slack.",
+    "Whether an agent-style app that relies on user token history and search scopes can pass Marketplace review at all."
+  ],
+  "gates": {
+    "registration": {
+      "status": "open",
+      "note": "Create the app at api.slack.com/apps in a workspace you belong to; no approval.",
+      "confidence": "documented",
+      "sourceIds": [
+        "slack-quickstart-settings",
+        "slack-distribution"
+      ]
+    },
+    "scope": {
+      "status": "review",
+      "note": "No review to install; Marketplace pushes back on user `*:history`, `files:read`, `search:read`.",
+      "confidence": "documented",
+      "sourceIds": [
+        "slack-marketplace-guidelines"
+      ]
+    },
+    "distribution": {
+      "status": "open",
+      "note": "Self-serve checklist, no review. Unlisted apps show a banner; admins can block them.",
+      "confidence": "documented",
+      "sourceIds": [
+        "slack-distribution",
+        "slack-help-add-apps",
+        "slack-help-app-approval"
+      ]
+    },
+    "listing": {
+      "status": "review",
+      "note": "Needs 10+ active workspaces; review takes up to 10 business days plus up to 10 weeks.",
+      "confidence": "documented",
+      "sourceIds": [
+        "slack-marketplace-review"
+      ]
+    }
+  },
+  "useCases": [
+    {
+      "id": "own-workspace",
+      "name": "Your own workspace only",
+      "scopes": [
+        "channels:history",
+        "channels:read",
+        "groups:history",
+        "im:history",
+        "chat:write",
+        "users:read",
+        "users:read.email",
+        "search:read",
+        "files:read"
+      ],
+      "tier": 1,
+      "approvalWait": {
+        "min": 0,
+        "max": 0,
+        "unit": "days"
+      },
+      "note": "Install right away; an app approval setting may need an admin.",
+      "common": true,
+      "confidence": "documented",
+      "sourceIds": [
+        "slack-distribution",
+        "slack-quickstart-settings",
+        "slack-help-app-approval"
+      ]
+    },
+    {
+      "id": "other-workspaces-unlisted",
+      "name": "Other workspaces, unlisted",
+      "scopes": [
+        "channels:history",
+        "channels:read",
+        "groups:history",
+        "im:history",
+        "chat:write",
+        "users:read",
+        "users:read.email",
+        "search:read",
+        "files:read"
+      ],
+      "tier": 2,
+      "approvalWait": {
+        "min": 0,
+        "max": 0,
+        "unit": "days"
+      },
+      "note": "No review, but unreviewed banner, admin blocks, 1 req/min history on new installs.",
+      "common": true,
+      "confidence": "documented",
+      "sourceIds": [
+        "slack-distribution",
+        "slack-rate-limit-change",
+        "slack-help-add-apps"
+      ]
+    },
+    {
+      "id": "marketplace",
+      "name": "Slack Marketplace listing",
+      "scopes": [
+        "channels:history",
+        "channels:read",
+        "groups:history",
+        "im:history",
+        "chat:write",
+        "users:read",
+        "users:read.email",
+        "search:read",
+        "files:read"
+      ],
+      "tier": 2,
+      "approvalWait": {
+        "min": 1,
+        "max": 12,
+        "unit": "weeks"
+      },
+      "note": "Not common: needs 10+ workspaces, and history/search user scopes are hard to approve.",
+      "common": false,
+      "confidence": "documented",
+      "sourceIds": [
+        "slack-marketplace-guidelines",
+        "slack-marketplace-review"
+      ]
+    }
+  ],
+  "lastVerified": "2026-12-06",
+  "origin": "library"
+}

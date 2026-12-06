@@ -1,0 +1,166 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Tokens measured from composio.dev / docs.composio.dev. See DESIGN_NOTES.md. */
+:root {
+  color-scheme: light;
+  --bg: #f6f6f6;
+  --surface: #ffffff;
+  --surface-sunk: rgba(15, 15, 15, 0.025);
+  --surface-muted: #f3f3f3;
+  --terminal: #1e1e1e;
+
+  --ink: #0f0f0f;
+  --ink-body: rgba(15, 15, 15, 0.9);
+  --ink-2: rgba(15, 15, 15, 0.7);
+  --ink-3: rgba(15, 15, 15, 0.55);
+  --ink-4: rgba(15, 15, 15, 0.45);
+  --ink-5: rgba(15, 15, 15, 0.35);
+
+  --line: rgba(0, 0, 0, 0.06);
+  --line-2: rgba(0, 0, 0, 0.08);
+  --line-3: rgba(15, 15, 15, 0.1);
+  --line-hover: rgba(0, 0, 0, 0.12);
+  --line-strong: rgba(0, 0, 0, 0.15);
+  --line-solid: #e5e5e5;
+
+  --brand: #0007cd;
+  --brand-soft: #51a2ff;
+  --brand-block: #0007cd;
+  --brand-tint: rgba(0, 7, 205, 0.05);
+  --brand-tint-line: rgba(0, 7, 205, 0.2);
+
+  --inverse: #000000;
+  --inverse-fg: #ffffff;
+
+  /* Tier colors: tinted-badge recipe (bg / saturated fg / 30% line) */
+  --t1-bg: oklch(98.2% 0.018 155.8);
+  --t1-fg: oklch(52.7% 0.154 150.1);
+  --t1-line: oklch(62.7% 0.194 149.2 / 0.3);
+  --t1-solid: oklch(62.7% 0.194 149.2);
+  --t2-bg: rgba(0, 7, 205, 0.05);
+  --t2-fg: #0007cd;
+  --t2-line: rgba(0, 7, 205, 0.25);
+  --t2-solid: #3590f5;
+  --t3-bg: oklch(98.7% 0.022 95.3);
+  --t3-fg: oklch(55.5% 0.163 48.998);
+  --t3-line: oklch(76.9% 0.188 70.08 / 0.4);
+  --t3-solid: oklch(76.9% 0.188 70.08);
+  --t4-bg: oklch(97.1% 0.013 17.38);
+  --t4-fg: oklch(50.5% 0.213 27.518);
+  --t4-line: oklch(63.7% 0.237 25.331 / 0.3);
+  --t4-solid: oklch(63.7% 0.237 25.331);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0f0f0f;
+  --surface: #171717;
+  --surface-sunk: rgba(255, 255, 255, 0.025);
+  --surface-muted: #1f1f1f;
+  --terminal: #1e1e1e;
+
+  --ink: #ffffff;
+  --ink-body: rgba(255, 255, 255, 0.88);
+  --ink-2: rgba(255, 255, 255, 0.7);
+  --ink-3: rgba(255, 255, 255, 0.58);
+  --ink-4: rgba(255, 255, 255, 0.45);
+  --ink-5: rgba(255, 255, 255, 0.35);
+
+  --line: rgba(255, 255, 255, 0.07);
+  --line-2: rgba(255, 255, 255, 0.09);
+  --line-3: rgba(255, 255, 255, 0.1);
+  --line-hover: rgba(255, 255, 255, 0.18);
+  --line-strong: rgba(255, 255, 255, 0.3);
+  --line-solid: #2c2c2c;
+
+  --brand: #51a2ff;
+  --brand-soft: #51a2ff;
+  --brand-block: #0007cd;
+  --brand-tint: rgba(81, 162, 255, 0.08);
+  --brand-tint-line: rgba(81, 162, 255, 0.3);
+
+  --inverse: #ffffff;
+  --inverse-fg: #000000;
+
+  --t1-bg: oklch(64.8% 0.17 155.8 / 0.12);
+  --t1-fg: oklch(79.2% 0.209 151.711);
+  --t1-line: oklch(64.8% 0.17 155.8 / 0.35);
+  --t1-solid: oklch(64.8% 0.17 155.8);
+  --t2-bg: rgba(81, 162, 255, 0.1);
+  --t2-fg: #7db8ff;
+  --t2-line: rgba(81, 162, 255, 0.35);
+  --t2-solid: #51a2ff;
+  --t3-bg: oklch(75.8% 0.163 75 / 0.12);
+  --t3-fg: oklch(82.8% 0.189 84.429);
+  --t3-line: oklch(75.8% 0.163 75 / 0.35);
+  --t3-solid: oklch(75.8% 0.163 75);
+  --t4-bg: oklch(63.7% 0.208 25.3 / 0.14);
+  --t4-fg: oklch(70.4% 0.191 22.216);
+  --t4-line: oklch(63.7% 0.208 25.3 / 0.4);
+  --t4-solid: oklch(63.7% 0.208 25.3);
+}
+
+html {
+  background: var(--bg);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+}
+
+::selection {
+  background: var(--brand-block);
+  color: #fff;
+}
+
+:focus-visible {
+  outline: 2px solid var(--brand-soft);
+  outline-offset: 2px;
+}
+
+/* Headline highlight: solid ultramarine block, Composio-style */
+.hl-block {
+  background: var(--brand-block);
+  color: #fff;
+  padding: 0 0.18em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* Inline code inside prose */
+.prose-code code {
+  font-family: var(--font-jetbrains), ui-monospace, monospace;
+  font-size: 0.86em;
+  background: var(--surface-muted);
+  border: 1px solid var(--line-solid);
+  border-radius: 4px;
+  padding: 1px 5px;
+  word-break: break-word;
+}
+
+.scroll-mt-nav {
+  scroll-margin-top: 88px;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
